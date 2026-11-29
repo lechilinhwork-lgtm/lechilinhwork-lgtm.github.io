@@ -33,6 +33,8 @@ Phòng ngủ là nơi nhiều anh chị chọn gạch vân gỗ nhất. Theo tà
 
 {{anh:go-van-go/phong-banyan-toan-phong.webp|Minh hoạ 3D từ mặt gạch thật: phòng khách lát gạch vân gỗ 20x80 tông nâu, kê sofa sáng màu cho cân bằng.}}
 
+{{anh:go-van-go/phong-khach-ai.webp|Ảnh minh hoạ do AI dựng từ mặt gạch thật, màu thực tế xem mẫu tại đại lý: phòng khách lát gạch vân gỗ 20x80 tông nâu, ánh nắng chiếu qua cửa kính.}}
+
 **3. Mẹo chọn mã theo khu vực**
 
 Gạch vân gỗ đa số là gạch porcelain. Trước khi chọn, anh chị nên hỏi đại lý về khu vực lát đã được hãng ghi nhận cho mã đó (hành lang, sảnh, phòng khách, phòng ngủ, phòng bếp). Với ban công, sân hay nhà tắm, nhờ đại lý xem kỹ thông tin từng mã trước khi quyết định.
