@@ -4,7 +4,7 @@
 // Lọc: --mau --hoaVan --men --kc --congNang --loai (porcelain|ceramic) --boSuuTap --khongGian (chữ trong cột không gian) --khangKhuan --moi --limit
 const fs = require('fs'), path = require('path');
 const R = path.join(__dirname, '..');
-const kho = JSON.parse(fs.readFileSync(path.join(R, 'data', 'san-pham.json'), 'utf8')).sp;
+const kho = JSON.parse(fs.readFileSync(path.join(require('./duong-dan').NB, 'san-pham.json'), 'utf8')).sp;
 const a = process.argv.slice(2), o = {}; for (let i = 0; i < a.length; i++) { if (a[i].startsWith('--')) { const k = a[i].slice(2), v = a[i + 1] && !a[i + 1].startsWith('--') ? a[++i] : true; o[k] = v; } }
 const re = v => new RegExp(String(v), 'i');
 let ds = kho.filter(x => x.dangKD);

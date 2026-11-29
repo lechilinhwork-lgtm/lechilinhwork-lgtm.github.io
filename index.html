@@ -949,6 +949,7 @@ label.ai-nut{display:flex;align-items:center;justify-content:center;gap:8px;widt
 <script src="dai-ly.js"></script>
 <script src="mau-dai-ly.js"></script>
 <script src="ct-thang.js"></script>
+<script src="trang-thai.js"></script>
 <script src="face-data.js"></script>
 <script src="anh-data.js"></script>
 <script src="ai-config.js"></script>
@@ -1279,8 +1280,10 @@ function apDung(d){
 function laNoiBat(s){ var t=tenMau(s.ma); return NOI_BAT.some(function(k){ return t.indexOf(k)===0; }); }
 function hangBC(s){ var h=HANG_BC[s.sap]; return h==null?9999:h; }
 function ctDay(s){ return ctConHan() ? (CT_THANG.ma[String(s.sap)]||null) : null; }
+// Mã đã ngưng: không đưa vào danh sách, trừ khi đang có chương trình và còn hàng. Link ?sp= vẫn mở được.
+function maCu(s){ return !!(window.MA_NGUNG && MA_NGUNG[String(s.sap)] && !ctDay(s)); }
 function nhanCT(s){ var x=ctDay(s); return !x ? '' : x[0]===1 ? 'Giá tốt tháng '+CT_THANG.thang.split('/')[0] : 'Xả kho'; }
-function diem(s){ var h=hangBC(s), ct=ctDay(s); return (ct&&ct[0]===1&&ct[1]>=800?1.5:0) + (CO_MAU[s.sap]?4:0) + (h<60?4:h<200?3:s.cl===2?3:s.cl===1?2:0) + (laNoiBat(s)?2:0); }
+function diem(s){ var h=hangBC(s), ct=ctDay(s); return (ct&&ct[0]===1&&ct[1]?1.5:0) + (CO_MAU[s.sap]?4:0) + (h<60?4:h<200?3:s.cl===2?3:s.cl===1?2:0) + (laNoiBat(s)?2:0); }
 function nhanCL(s){ var h=hangBC(s); return h<60?'Bán chạy nhất':(h<200||s.cl===2)?'Bán chạy':s.cl===1?'Chủ lực':''; }
 function htmlThe(s, luong){
   var n=soDaiLyCoMau(s.sap);
@@ -1318,7 +1321,7 @@ function veGiaTot(){
   el.classList.remove('an');
 }
 function veChuLuc(){
-  var ds=SP.filter(function(s){ return s.cl || laNoiBat(s) || CO_MAU[s.sap] || hangBC(s)<200; });
+  var ds=SP.filter(function(s){ return maCu(s) ? false : s.cl || laNoiBat(s) || CO_MAU[s.sap] || hangBC(s)<200; });
   // Bộ sưu tập chủ lực anh Linh chọn (DONGVAN, BARI) luôn đứng đầu, rồi tới mẫu có ở đại lý / bán chạy
   ds.sort(function(a,b){ return (laNoiBat(b)-laNoiBat(a)) || diem(b)-diem(a) || b.le-a.le; });
   var dem={}, chon=[];
@@ -1378,6 +1381,7 @@ function baoLoi(){
 // ===== CHỌN GẠCH =====
 function hopPhong(p, chiKK){
   return SP.filter(function(s){
+    if(maCu(s)) return false;
     if(p.kc.indexOf(s.kc)<0) return false;
     if(p.xuong && s.x!==p.xuong) return false;
     if(p.cn && s.cn && p.cn.indexOf(s.cn)<0) return false;
@@ -1688,6 +1692,7 @@ function ctGach(s){
     +'<h2>'+esc(tenMau(s.ma))+'</h2><div class="dt">'+esc(s.kc.replace('x',' x '))+' mm · '+(s.x==='porcelain'?'Porcelain':'Ceramic')+(nhanMen(s)?' · '+nhanMen(s):'')+'</div>'
     +'<div class="gia-lon">'+tien(s.le)+' <small>đ/m² · giá lẻ niêm yết, đã gồm VAT</small></div>'
     +(ctDay(s)?'<div class="ct-ban"><b>'+nhanCT(s)+'</b>Mẫu đang có chương trình tháng '+CT_THANG.thang.split('/')[0]+'. Nhắn đại lý để biết giá ưu đãi và số lượng còn.</div>':'')
+    +(maCu(s)?'<div class="ct-ban"><b>Mẫu cũ, đã ngưng</b>Mẫu không còn kinh doanh tiếp, có thể chỉ còn ít tại đại lý. Xem mẫu thay thế cùng khổ trong danh sách.</div>':'')
     +(phieuKK(s)?'<div class="cn-mau"><b>Có phiếu kiểm nghiệm kháng khuẩn</b> số '+phieuKK(s)+' (Viện Pasteur TP.HCM, 06/06/2025). <a href="#chung-nhan" onclick="document.getElementById(\'tam-dong\').click()">Xem mục Chứng nhận</a></div>':'')
     +(s.tn==='KHÁNG_KHUẨN'?'<div class="tem-ct"><img src="anh/tem-nano-web.png" alt=""><span><b>Có tem Nano kháng khuẩn</b>Tại đại lý, mẫu này dán tem như hình. Thử tại Viện Pasteur TP.HCM: diệt khoảng 87–92% vi khuẩn bám trên mặt men sau 24 giờ.</span></div>':'')
     +htmlThu(s)+htmlAI(s)

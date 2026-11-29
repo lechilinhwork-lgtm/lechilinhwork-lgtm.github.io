@@ -3,7 +3,7 @@
 const fs = require('fs'), path = require('path');
 const R = path.join(__dirname, '..');
 const f = process.argv[2]; if (!f) { console.log('Thieu duong dan file .md'); process.exit(1); }
-const kho = JSON.parse(fs.readFileSync(path.join(R, 'data', 'san-pham.json'), 'utf8')).sp;
+const kho = JSON.parse(fs.readFileSync(path.join(require('./duong-dan').NB, 'san-pham.json'), 'utf8')).sp;
 const theoMa = {}; kho.forEach(x => { theoMa[String(x.ma).toUpperCase()] = x; theoMa[String(x.sap)] = x; });
 const t = fs.readFileSync(f, 'utf8').replace(/\r/g, ''), m = t.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
 const loi = [], canh = [];

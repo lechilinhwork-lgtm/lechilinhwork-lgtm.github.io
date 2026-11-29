@@ -1,6 +1,6 @@
 // Lấy thông tin công khai (bề mặt, công năng, không gian, bộ sưu tập, số viên/thùng, còn hàng) từ dongtamshop.com
 // KHÔNG lấy giá (giá lấy từ gia-snapshot.js). Chạy:  node tools/lay-dongtamshop.js   (ở thư mục web-khach)
-// Kết quả: data/dongtamshop.json. Nghỉ giữa các lần tải để không làm nặng máy chủ.
+// Kết quả: du-lieu-noi-bo/dongtamshop.json. Nghỉ giữa các lần tải để không làm nặng máy chủ.
 const fs = require('fs'), path = require('path');
 const R = path.join(__dirname, '..');
 const GOC = 'https://dongtamshop.com/danh-muc/gach-ceramic-gach-porcelain';
@@ -15,7 +15,7 @@ async function tai(u) {
 }
 const khoa = s => String(s).toUpperCase().replace(/[^A-Z0-9]/g, '');
 (async () => {
-  const out = path.join(R, 'data', 'dongtamshop.json'); fs.mkdirSync(path.dirname(out), { recursive: true });
+  const out = path.join(require('./duong-dan').NB, 'dongtamshop.json'); fs.mkdirSync(path.dirname(out), { recursive: true });
   const kq = fs.existsSync(out) ? JSON.parse(fs.readFileSync(out, 'utf8')) : {};
   const links = new Set();
   for (let p = 1; p <= 25; p++) {

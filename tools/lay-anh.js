@@ -5,7 +5,7 @@ const fs = require('fs'), path = require('path'), vm = require('vm'), cp = requi
 const R = path.join(__dirname, '..');
 const snap = (function () { const c = { window: {} }; vm.runInNewContext(fs.readFileSync(path.join(R, 'gia-snapshot.js'), 'utf8'), c); return c.window; })();
 const MULTI = snap.GIA_SNAPSHOT.spImagesMulti || {}, ONE = snap.GIA_SNAPSHOT.spImages || {};
-const kho = JSON.parse(fs.readFileSync(path.join(R, 'data', 'san-pham.json'), 'utf8')).sp.filter(x => x.dangKD);
+const kho = JSON.parse(fs.readFileSync(path.join(require('./duong-dan').NB, 'san-pham.json'), 'utf8')).sp.filter(x => x.dangKD);
 kho.sort((a, b) => (b.uuTien ? 1 : 0) - (a.uuTien ? 1 : 0) || (a.hangBanChay || 9999) - (b.hangBanChay || 9999));
 const NK = snap.GIA_SNAPSHOT.ngoiKeoKinh || {};
 const them = ((NK.keo && NK.keo.data) || []).concat((NK.ngoi && NK.ngoi.data) || []).concat((NK.kinh && NK.kinh.data) || []).map(x => ({ sap: x.ma }));

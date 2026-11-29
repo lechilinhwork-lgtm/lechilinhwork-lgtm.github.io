@@ -1,9 +1,9 @@
 // Xử lý bộ ẢNH THẺ SẢN PHẨM (banner thiết kế sẵn của công ty): chỉ THU NHỎ về 900px dạng WebP, KHÔNG cắt, KHÔNG sửa nội dung.
 // Chạy:  node tools/xu-ly-the.js "C:\\Users\\hp\\Downloads\\OneDrive_1_26-11-2026 (1)"     (cần ffmpeg trong PATH)
-// Kết quả: anh/the/<khoa>.webp (+ -2, -3 nếu có biến thể), data/the-san-pham.json, và báo cáo ảnh chưa khớp: ../ANH_THE_CHUA_KHOP.md
+// Kết quả: anh/the/<khoa>.webp (+ -2, -3 nếu có biến thể), du-lieu-noi-bo/the-san-pham.json, và báo cáo ảnh chưa khớp: ../ANH_THE_CHUA_KHOP.md
 const fs = require('fs'), path = require('path'), cp = require('child_process');
 const R = path.join(__dirname, '..'), GOC = process.argv[2]; if (!GOC || !fs.existsSync(GOC)) { console.log('Thieu duong dan thu muc anh the'); process.exit(1); }
-const kho = JSON.parse(fs.readFileSync(path.join(R, 'data', 'san-pham.json'), 'utf8')).sp;
+const kho = JSON.parse(fs.readFileSync(path.join(require('./duong-dan').NB, 'san-pham.json'), 'utf8')).sp;
 const kh = s => String(s).toUpperCase().replace(/^\d{6}_/, '').replace(/[-_ ]?(H\+|FP|NUNG2L)/g, '').replace(/[^A-Z0-9]/g, '');
 const BO_TIEN_TO = k => k.replace(/^(DTD|DTS|CT|D)(?=\d)/, '');
 const idx = {}; kho.forEach(x => { const k = kh(x.ma); idx[k] = x; const k2 = BO_TIEN_TO(k); if (k2 !== k && !idx[k2]) idx[k2] = x; });
@@ -46,7 +46,7 @@ files.filter(f => /NGOI/i.test(f.ten)).forEach(f => {
   if (!khoa) { chuaKhop.push({ ten: f.ten, thuMuc: f.thuMuc, thu: '(ngói: không nhận ra dạng tên)' }); return; }
   if (ra(f, khoa, 1)) { ngoi[khoa] = 'anh/the/' + khoa + '.webp'; n++; }
 });
-fs.writeFileSync(path.join(R, 'data', 'the-san-pham.json'), JSON.stringify({ gach: ketQua, ngoi }));
+fs.writeFileSync(path.join(require('./duong-dan').NB, 'the-san-pham.json'), JSON.stringify({ gach: ketQua, ngoi }));
 const mdFile = path.join(R, '..', 'ANH_THE_CHUA_KHOP.md');
 const dsKD = kho.filter(x => x.dangKD), coThe = dsKD.filter(x => ketQua[kh(x.ma)]);
 fs.writeFileSync(mdFile, '# Ảnh thẻ sản phẩm chưa khớp mã\n\nTạo ngày ' + new Date().toISOString().slice(0, 10) + '. Ảnh đã xử lý: ' + n + ' file WebP. Mã đang kinh doanh có thẻ: ' + coThe.length + '/' + dsKD.length + '.\n\n## 1. Ảnh có trong thư mục nhưng không tìm được mã tương ứng (' + chuaKhop.length + ')\nTên file, thư mục, mã em đã thử:\n\n' + chuaKhop.map(x => '- `' + x.ten + '` (' + x.thuMuc + '), đã thử: ' + (x.thu || '-')).join('\n') + '\n\n## 2. Mã có nhiều ảnh (biến thể -02, -03, hoặc trùng) (' + trung.length + ')\nẢnh đầu tiên dùng làm ảnh chính, các ảnh sau hiện thêm trong bộ ảnh.\n\n' + trung.map(x => '- ' + x).join('\n') + '\n\n## 3. Mã gạch ưu tiên (chủ lực/mới) CHƯA có ảnh thẻ (' + dsKD.filter(x => x.uuTien && !ketQua[kh(x.ma)]).length + ')\n\n' + dsKD.filter(x => x.uuTien && !ketQua[kh(x.ma)]).map(x => '- ' + x.ma + ' (' + x.kc + ')').join('\n') + '\n');

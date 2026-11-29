@@ -11,8 +11,10 @@ const G = snap.GIA_SNAPSHOT, NGAY = snap.GIA_SNAPSHOT_NGAY;
 const FACE = nap('face-data.js', 'FACE_GACH') || {};
 const TT = G.thuocTinh.data, IMG = G.spImages || {}, EXTRA = G.extra || {};
 const KT = require('./kien-thuc.js');
-const THE = (function () { try { return JSON.parse(fs.readFileSync(path.join(R, 'data', 'the-san-pham.json'), 'utf8')); } catch (e) { return { gach: {}, ngoi: {} }; } })();
-const KHO = (function () { try { const d = JSON.parse(fs.readFileSync(path.join(R, 'data', 'san-pham.json'), 'utf8')); const m = {}; d.sp.forEach(x => { m[x.sap] = x; }); return m; } catch (e) { console.log('Chua co data/san-pham.json: chay node tools/lap-kho.js truoc'); return {}; } })();
+const THE = (function () { try { return JSON.parse(fs.readFileSync(path.join(require('./duong-dan').NB, 'the-san-pham.json'), 'utf8')); } catch (e) { return { gach: {}, ngoi: {} }; } })();
+// mã có chương trình tháng và còn hàng (ct-thang.js chỉ chứa mã còn hàng)
+const CTCON = (function () { const c = {}; vm.runInNewContext(fs.readFileSync(path.join(R, 'ct-thang.js'), 'utf8'), c); return c.ctConHan() ? c.CT_THANG.ma : {}; })();
+const KHO = (function () { try { const d = JSON.parse(fs.readFileSync(path.join(require('./duong-dan').NB, 'san-pham.json'), 'utf8')); const m = {}; d.sp.forEach(x => { m[x.sap] = x; }); return m; } catch (e) { console.log('Chua co du-lieu-noi-bo/san-pham.json: chay node tools/lap-kho.js truoc'); return {}; } })();
 const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const tien = n => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 const nhan = v => { v = String(v || '').replace(/_/g, ' ').toLowerCase(); return v ? v.charAt(0).toUpperCase() + v.slice(1) : ''; };
@@ -41,11 +43,11 @@ G.gach.data.filter(r => r.le > 0).forEach(r => {
   const img = imgLocal || cuaGoc(IMG[r.sap]);
   const kho = KHO[r.sap] || {};
   const the = (THE.gach[k] || THE.gach[k.replace(/^(DTD|DTS|CT|D)(?=\d)/, '')] || []).filter(f => fs.existsSync(path.join(R, f)));
-  sp.push({ r, k, slug, w: +m[1] / 10, h: +m[2] / 10, ten: tenMau(r.ma), t, img, imgLocal, faces, thuc, the, kho, ngung: !kho.dangKD });
+  sp.push({ r, k, slug, w: +m[1] / 10, h: +m[2] / 10, ten: tenMau(r.ma), t, img, imgLocal, faces, thuc, the, kho, ngung: !kho.dangKD && !CTCON[r.sap], xa: !kho.dangKD && !!CTCON[r.sap] });
 });
 // ưu tiên: sản phẩm chủ lực/mới lên trước, rồi theo hạng bán chạy
 sp.sort((a, b) => (b.kho.uuTien ? 1 : 0) - (a.kho.uuTien ? 1 : 0) || (a.kho.hangBanChay || 9999) - (b.kho.hangBanChay || 9999));
-const spKD = sp.filter(x => !x.ngung);
+const spKD = sp.filter(x => !x.ngung).sort((a, b) => (a.xa ? 1 : 0) - (b.xa ? 1 : 0)); // mẫu ngưng đang có chương trình xếp sau mẫu đang kinh doanh
 
 const CSS = `/* trang sản phẩm tĩnh: phong cách sang trọng đồng bộ web chính */
 :root{--ruou:#1F2937;--do:#E81A21;--vang:#E81A21;--vangd:#E81A21;--kem:#F3F4F6;--chu:#111827;--phu:#6B7280;--vien:#E5E7EB}
@@ -296,9 +298,9 @@ sp.forEach((s, i) => {
   const khoiLoi = loi.length ? '<h2>Gợi ý chọn và sử dụng</h2><div class="loi">' + loi.map(x => '<p>' + esc(x) + '</p>').join('') + '</div>' : '';
   const lienQuan = (baiTheoSp[String(r.ma).toUpperCase()] || baiTheoSp[String(r.sap)] || []).slice(0, 3);
   const khoiBai = lienQuan.length ? '<h2>Bài viết liên quan</h2><ul class="ds">' + lienQuan.map(b => '<li><a href="../bai-viet/' + b.slug + '.html">' + esc(b.ten) + '</a></li>').join('') + '</ul>' : '';
-  const canh = s.ngung ? '<div class="canh">Mã này đã được công ty đưa vào diện ngưng sản xuất hoặc bỏ mẫu, có thể chỉ còn một ít tại đại lý. Anh/chị nên xem các mẫu tương tự bên dưới.</div>' : '';
+  const canh = s.xa ? '<div class="canh">Mẫu đang có chương trình tháng, thuộc diện ngưng kinh doanh nên <b>số lượng có hạn</b>. Nhắn đại lý để biết giá ưu đãi và số lượng còn trước khi đặt.</div>' : s.ngung ? '<div class="canh">Mã này đã được công ty đưa vào diện ngưng sản xuất hoặc bỏ mẫu, có thể chỉ còn một ít tại đại lý. Anh/chị nên xem các mẫu tương tự bên dưới.</div>' : '';
   // gợi ý cùng khổ (chỉ mã đang kinh doanh)
-  const cungAll = spKD.filter(x => x !== s && x.w === s.w && x.h === s.h && x.img), off = (i * 3) % Math.max(1, cungAll.length - 4);
+  const cungAll = spKD.filter(x => x !== s && !x.xa && x.w === s.w && x.h === s.h && x.img), off = (i * 3) % Math.max(1, cungAll.length - 4);
   const cung = s.ngung ? cungAll.slice(0, 4) : cungAll.slice(0, 4).length < 4 ? cungAll : cungAll.slice(off, off + 4);
   // bộ ảnh theo thứ tự ưu tiên: Thẻ sản phẩm (banner của công ty) -> Ảnh thực tế (Sale tool) -> Mặt gạch (Face)
   let khoiAnh = boAnh([{ k: 'the', nhan: 'Thẻ sản phẩm', ngan: 'Thẻ', alt: 'Thẻ sản phẩm', ds: s.the }, { k: 'thuc', nhan: 'Ảnh thực tế', ngan: 'Thực tế', alt: 'Ảnh thực tế', ds: s.thuc }, { k: 'face', nhan: 'Mặt gạch (Face)', ngan: 'Face', alt: 'Mặt gạch', ds: s.faces }], ten, '../');
@@ -312,9 +314,9 @@ sp.forEach((s, i) => {
 ${khoiLoi}<h2>Vật tư đi kèm</h2><p class="ghi" style="font-size:15px">Ốp lát đẹp và bền cần đúng keo dán và bột chà ron: xem <a href="../keo/">keo dán gạch GECKO và bột chà ron GROUTEX</a> của Đồng Tâm.</p>${khoiBai}
 ${cung.length ? '<h2>Gạch cùng khổ ' + kich + '</h2><div class="luoi">' + cung.map(c => '<a class="the" href="' + c.slug + '.html">' + (c.kho.moi ? '<i class="nh">Mới</i>' : '') + cardAnh(c, '../', esc('Gạch ' + c.ten)) + '<span>' + esc(c.ten) + '<small>' + tien(c.r.le) + ' đ/m²</small></span></a>').join('') + '</div>' : ''}
 <p class="ghi"><a href="./">← Tất cả gạch Đồng Tâm</a> · <a href="kich-thuoc-${s.w}x${s.h}.html">Gạch ${kich}</a></p></div>`;
-  const ld = { '@context': 'https://schema.org', '@type': 'Product', name: ten, sku: String(r.sap), mpn: r.ma, brand: { '@type': 'Brand', name: 'Đồng Tâm' }, category: 'Gạch ' + xuong, description: desc, offers: { '@type': 'Offer', price: r.le, priceCurrency: 'VND', availability: 'https://schema.org/InStock', url: SITE + url, priceSpecification: { '@type': 'PriceSpecification', priceType: 'https://schema.org/ListPrice', price: r.le, priceCurrency: 'VND' }, itemCondition: 'https://schema.org/NewCondition', seller: { '@type': 'Organization', name: 'Đồng Tâm' } }, image: (s.the.slice(0, 1).concat(s.thuc.slice(0, 2)).concat(s.faces.slice(0, 1)).length ? s.the.slice(0, 1).concat(s.thuc.slice(0, 2)).concat(s.faces.slice(0, 1)).map(absImg) : (s.img ? [absImg(s.img)] : undefined)) };
-  fs.writeFileSync(path.join(dir, s.slug + '.html'), khung({ title, desc, url, og: 'product', img: absImg(s.the[0] || s.thuc[0] || s.img), body, ld, bc: [['Trang chủ', SITE + '/'], ['Gạch ốp lát', SITE + '/gach/'], [ten, SITE + url]], noindex: s.ngung, dinh: { gia: tien(r.le) + ' đ/m²', href: SITE + '/?sp=' + r.sap + '#dai-ly' } }));
-  if (!s.ngung) urls.push(url);
+  const ld = { '@context': 'https://schema.org', '@type': 'Product', name: ten, sku: String(r.sap), mpn: r.ma, brand: { '@type': 'Brand', name: 'Đồng Tâm' }, category: 'Gạch ' + xuong, description: desc, offers: { '@type': 'Offer', price: r.le, priceCurrency: 'VND', availability: s.ngung ? 'https://schema.org/Discontinued' : undefined, url: SITE + url, priceSpecification: { '@type': 'UnitPriceSpecification', priceType: 'https://schema.org/ListPrice', price: r.le, priceCurrency: 'VND', unitText: 'm²', referenceQuantity: { '@type': 'QuantitativeValue', value: 1, unitCode: 'MTK' } }, itemCondition: 'https://schema.org/NewCondition', seller: { '@type': 'Organization', name: 'Đồng Tâm' } }, image: (s.the.slice(0, 1).concat(s.thuc.slice(0, 2)).concat(s.faces.slice(0, 1)).length ? s.the.slice(0, 1).concat(s.thuc.slice(0, 2)).concat(s.faces.slice(0, 1)).map(absImg) : (s.img ? [absImg(s.img)] : undefined)) };
+  fs.writeFileSync(path.join(dir, s.slug + '.html'), khung({ title, desc, url, og: 'product', img: absImg(s.the[0] || s.thuc[0] || s.img), body, ld, bc: [['Trang chủ', SITE + '/'], ['Gạch ốp lát', SITE + '/gach/'], [ten, SITE + url]], dinh: { gia: tien(r.le) + ' đ/m²', href: SITE + '/?sp=' + r.sap + '#dai-ly' } }));
+  urls.push(url);
 });
 
 // ---- trang theo kích thước + trang danh mục
@@ -329,10 +331,17 @@ Object.keys(nhom).sort((a, b) => nhom[b].length - nhom[a].length).forEach(k => {
   const body = '<div class="hero"><div class="wrap"><small>Danh mục</small><h1>Gạch ' + k + ' cm Đồng Tâm</h1><p>' + ds.length + ' mẫu gạch khổ ' + k + ' cm. Bấm vào từng mẫu để xem thông số, giá lẻ tham khảo và đại lý có mẫu thật.</p></div></div><div class="wrap"><h2>Các mẫu gạch ' + k + ' cm</h2><div class="luoi">' + ds.map(the).join('') + '</div><p class="ghi"><a href="./">← Tất cả danh mục gạch</a></p></div>';
   fs.writeFileSync(path.join(dir, 'kich-thuoc-' + k + '.html'), khung({ title, desc, url, img: absImg(ds[0].img), body })); urls.push(url);
 });
+// mẫu cũ: gom về một trang để khách tìm mã cũ trên Google vẫn vào được và thấy mẫu thay thế
+const spCu = sp.filter(x => x.ngung).sort((a, b) => b.w * b.h - a.w * a.h || a.ten.localeCompare(b.ten));
+{
+  const nc = {}; spCu.forEach(s => { (nc[s.w + 'x' + s.h] = nc[s.w + 'x' + s.h] || []).push(s); });
+  const body = '<div class="hero"><div class="wrap"><small>Danh mục</small><h1>Mẫu gạch cũ, đã ngưng</h1><p>' + spCu.length + ' mã đã ngưng sản xuất hoặc bỏ mẫu. Bấm vào mã để xem thông số và các mẫu đang bán cùng khổ để thay thế.</p></div></div><div class="wrap">' + Object.keys(nc).map(k => '<h2>Khổ ' + k + ' cm</h2><ul class="ds">' + nc[k].map(s => '<li><a href="' + s.slug + '.html">Gạch ' + esc(s.ten) + ' (' + esc(s.r.ma) + ')</a></li>').join('') + '</ul>').join('') + '<p class="ghi"><a href="./">← Gạch đang bán</a></p></div>';
+  fs.writeFileSync(path.join(dir, 'mau-cu.html'), khung({ title: 'Mẫu gạch Đồng Tâm cũ, đã ngưng: tra mã và mẫu thay thế', desc: 'Tra cứu mã gạch Đồng Tâm cũ đã ngưng sản xuất: thông số, hình ảnh và các mẫu đang bán cùng khổ để thay thế.', url: '/gach/mau-cu.html', img: absImg('anh/bia-tong-hop.jpg'), body })); urls.push('/gach/mau-cu.html');
+}
 const ks = Object.keys(nhom).filter(k => nhom[k].filter(x => x.img).length >= 3).sort((a, b) => nhom[b].length - nhom[a].length);
 const titleI = 'Gạch Đồng Tâm: ' + spKD.length + ' mẫu gạch ốp lát theo khổ, màu, giá tham khảo';
 const descI = 'Danh mục gạch Porcelain và Ceramic Đồng Tâm: các khổ 60x60, 80x80, 30x60, 40x80... Xem ảnh mặt gạch, giá lẻ tham khảo và đại lý có mẫu thật gần bạn.';
-fs.writeFileSync(path.join(dir, 'index.html'), khung({ title: titleI, desc: descI, url: '/gach/', img: absImg('anh/bia-tong-hop.jpg'), body: '<div class="hero"><div class="wrap"><small>Danh mục</small><h1>Gạch ốp lát Đồng Tâm</h1><p>Chọn theo khổ gạch, rồi xem từng mẫu: ảnh mặt gạch, thông số, giá lẻ tham khảo và đại lý có mẫu thật.</p></div></div><div class="wrap"><h2>Theo kích thước</h2><div class="chip">' + ks.map(k => '<a href="kich-thuoc-' + k + '.html">' + k + ' cm <small>' + nhom[k].filter(x => x.img).length + ' mẫu</small></a>').join('') + '</div><h2>Mẫu bán chạy và mẫu mới</h2><div class="luoi">' + spKD.filter(x => x.imgLocal && x.kho.uuTien).slice(0, 12).map(the).join('') + '</div></div>' })); urls.push('/gach/');
+fs.writeFileSync(path.join(dir, 'index.html'), khung({ title: titleI, desc: descI, url: '/gach/', img: absImg('anh/bia-tong-hop.jpg'), body: '<div class="hero"><div class="wrap"><small>Danh mục</small><h1>Gạch ốp lát Đồng Tâm</h1><p>Chọn theo khổ gạch, rồi xem từng mẫu: ảnh mặt gạch, thông số, giá lẻ tham khảo và đại lý có mẫu thật.</p></div></div><div class="wrap"><h2>Theo kích thước</h2><div class="chip">' + ks.map(k => '<a href="kich-thuoc-' + k + '.html">' + k + ' cm <small>' + nhom[k].filter(x => x.img).length + ' mẫu</small></a>').join('') + '</div><h2>Mẫu bán chạy và mẫu mới</h2><div class="luoi">' + spKD.filter(x => x.imgLocal && x.kho.uuTien).slice(0, 12).map(the).join('') + '</div><p class="ghi">Tìm mã cũ không còn sản xuất? Xem <a href="mau-cu.html">mẫu gạch cũ và mẫu thay thế</a>.</p></div>' })); urls.push('/gach/');
 
 // ---- ngói, keo, ron
 require('./build-ngoi-keo.js')({ fs, path, R, SITE, NGAY, khung, esc, tien, absImg, boAnh, urls, G, THE });
