@@ -9,7 +9,7 @@ san-pham: 2080BANYAN003-H+, 2080BANYAN002-H+, 20120BANYAN003-H+
 
 ## Vấn đề: thích sàn gỗ nhưng sợ cong vênh và mối mọt
 
-Nhà phố ở miền Nam hay miền Trung có khí hậu nồm ẩm quanh năm. Nhiều anh chị muốn sàn ấm như gỗ thật, nhưng đã nghe chuyện sàn gỗ bị phồng, cong vênh sau mùa mưa, hoặc mối mọt ăn dần dưới chân. Chi phí thay sửa cũng là nỗi lo.
+Nhà phố ở miền Nam có mùa mưa kéo dài, không khí ẩm và nóng gần như quanh năm. Nhiều anh chị muốn sàn ấm như gỗ thật, nhưng đã nghe chuyện sàn gỗ bị phồng, cong vênh sau mùa mưa, hoặc mối mọt ăn dần dưới chân. Chi phí thay sửa cũng là nỗi lo.
 
 Có người chuyển sang gạch vân gỗ, rồi lại băn khoăn: gạch giả gỗ có bền không, nhà phố nhỏ lát lên có bị tối và chật không?
 
@@ -17,7 +17,7 @@ Có người chuyển sang gạch vân gỗ, rồi lại băn khoăn: gạch gi�
 
 **1. Vì sao gạch vân gỗ bền hơn sàn gỗ thật**
 
-Theo tài liệu đào tạo của ngành gạch, gạch vân gỗ được tạo bằng kỹ thuật in kỹ thuật số hoặc phun men lên thân gạch. Vì là gạch men nên viên gạch không bị mối mọt, không phai màu vì nắng, và không bị biến dạng do ẩm hay nứt nẻ như gỗ thật. Lau bằng khăn ẩm là sạch, không cần đánh bóng hay dầu chăm sóc như sàn gỗ.
+Gạch vân gỗ là gạch men, vân gỗ nằm ở lớp bề mặt nên viên gạch không bị mối mọt và không cong vênh khi gặp ẩm như gỗ thật. Lau bằng khăn ẩm là sạch, không cần đánh bóng hay dầu chăm sóc như sàn gỗ.
 
 Dòng BANYAN có bề mặt mờ, vân gỗ được in kỹ thuật số theo công nghệ Rocker, tạo đường vân gồ ghề và hiệu ứng 3D chân thực, nhìn gần vẫn giống thớ gỗ tự nhiên. Đây là điểm khiến nhiều khách chọn gạch vân gỗ cho phòng khách và phòng ngủ.
 
@@ -25,9 +25,9 @@ Dòng BANYAN có bề mặt mờ, vân gỗ được in kỹ thuật số theo c
 
 Gạch vân gỗ dễ phối với gần như mọi phong cách: hiện đại, Đông Dương, tân cổ điển hay mộc mạc. Khổ 20x80 cm là khổ phổ biến, cạnh dài tạo cảm giác dài và liền mạch, rất hợp với nhà phố có lối đi dài từ cửa vào đến bếp. Khổ 20x120 cm cho phòng khách rộng hơn, nhưng với nhà nhỏ thì anh chị nên cân nhắc kỹ.
 
-Về màu, tông **nâu** cho ấm cúng, phù hợp phòng ngủ và phòng khách. Tông **kem** nhẹ hơn, giúp phòng sáng hơn. Tài liệu đào tạo có một lưu ý quan trọng: gạch vân gỗ đậm kết hợp với nội thất cũng tối màu dễ làm không gian tối. Nên chọn nội thất sáng màu để cân bằng.
+Về màu, tông **nâu** cho ấm cúng, phù hợp phòng ngủ và phòng khách. Tông **kem** nhẹ hơn, giúp phòng sáng hơn. Lưu ý: gạch vân gỗ màu đậm kết hợp với nội thất cũng tối màu dễ làm không gian tối. Nên chọn nội thất sáng màu để cân bằng.
 
-Phòng ngủ là nơi nhiều anh chị chọn gạch vân gỗ nhất. Theo tài liệu đào tạo, vân gỗ tạo cảm giác bình yên, dễ đi vào giấc ngủ. Tông nâu hợp với giường gỗ và chăn ga tông kem.
+Phòng ngủ là nơi nhiều anh chị chọn gạch vân gỗ nhất. Vân gỗ tạo cảm giác bình yên, dễ thư giãn sau một ngày dài. Tông nâu hợp với giường gỗ và chăn ga tông kem.
 
 {{anh:go-van-go/phong-ngu-ai.webp|Ảnh minh hoạ do AI dựng từ mặt gạch thật, màu thực tế xem mẫu tại đại lý: phòng ngủ lát gạch vân gỗ 20x80 tông nâu, giường gỗ và chăn ga tông kem.}}
 
