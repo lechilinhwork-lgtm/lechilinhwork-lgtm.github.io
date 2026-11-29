@@ -51,8 +51,8 @@ module.exports = function (c) {
       + (mt.length ? '<h2>Thông tin ' + esc(d.loai) + ' ' + d.ten + '</h2><div class="loi">' + html(mt) + '</div>' : '')
       + (cung.length ? '<h2>Các màu ' + d.ten + ' khác</h2><div class="luoi">' + cung.map(z => { const q = mau[z], im = q.the[0] || q.thuc[0] || ''; return '<a class="the" href="' + q.slug + '.html"><img loading="lazy" src="' + (im ? '../' + im : '') + '" alt="' + esc(q.ten) + '"><span>' + esc('Ngói ' + d.ten + ' ' + q.so) + '<small>' + tien(q.lop.le) + ' đ/viên</small></span></a>'; }).join('') + '</div>' : '')
       + '<p class="ghi"><a href="./">← Tất cả ngói Đồng Tâm</a></p></div>';
-    const ld = { '@context': 'https://schema.org', '@type': 'Product', name: ten + ' Đồng Tâm', sku: String(lop.ma), brand: { '@type': 'Brand', name: 'Đồng Tâm' }, category: 'Ngói lợp mái', description: desc, image: the.concat(thuc.slice(0, 2)).map(absImg) };
-    gui(dirN, ten, slug + '.html', { title, desc, url, og: 'product', img: absImg(the[0] || thuc[0] || ''), body, ld, dinh: { gia: tien(lop.le) + ' đ/viên', href: SITE + '/#dai-ly' } });
+    const ld = { '@context': 'https://schema.org', '@type': 'Product', name: ten + ' Đồng Tâm', sku: String(lop.ma), brand: { '@type': 'Brand', name: 'Đồng Tâm' }, category: 'Ngói lợp mái', description: desc, image: the.concat(thuc.slice(0, 2)).map(absImg), offers: { '@type': 'Offer', price: lop.le, priceCurrency: 'VND', availability: 'https://schema.org/InStock', url: SITE + url, priceSpecification: { '@type': 'PriceSpecification', priceType: 'https://schema.org/ListPrice', price: lop.le, priceCurrency: 'VND' }, itemCondition: 'https://schema.org/NewCondition', seller: { '@type': 'Organization', name: 'Đồng Tâm' } } };
+    gui(dirN, ten, slug + '.html', { title, desc, url, og: 'product', img: absImg(the[0] || thuc[0] || ''), body, ld, bc: [['Trang chủ', SITE + '/'], ['Ngói lợp', SITE + '/ngoi/'], [ten, SITE + url]], dinh: { gia: tien(lop.le) + ' đ/viên', href: SITE + '/#dai-ly' } });
     urls.push(url);
   });
   // trang tổng ngói
