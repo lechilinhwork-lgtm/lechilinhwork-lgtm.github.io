@@ -75,6 +75,21 @@ ul.ds{margin:8px 0 0 18px}.ds li{margin:3px 0}
 .nhan{display:inline-block;font-size:11.5px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;padding:2px 9px;border-radius:99px;background:#111827;color:#fff;margin:0 6px 6px 0}.nhan.moi{background:var(--do);color:#fff}
 .loi p{margin:7px 0;font-size:15px}
 .sp>div{min-width:0}img[src=""]{visibility:hidden}.gal{display:block}
+/* danh sách bài viết */
+.bl-wrap{padding-top:26px;padding-bottom:20px}
+.bl-luoi{display:grid;gap:16px;grid-template-columns:1fr}
+.bl-the{display:flex;gap:16px;align-items:stretch;background:#fff;border:1px solid var(--vien);border-radius:16px;padding:14px;text-decoration:none;color:inherit;box-shadow:0 1px 2px rgba(17,24,39,.04);transition:box-shadow .2s,border-color .2s,transform .2s}
+.bl-the:hover{border-color:var(--do);box-shadow:0 10px 24px rgba(17,24,39,.10);transform:translateY(-1px)}
+.bl-anh{flex:0 0 112px;height:112px;border-radius:12px;overflow:hidden;background:#E5E7EB}
+.bl-anh img{width:100%;height:100%;object-fit:cover;display:block}
+.bl-noi{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1}
+.bl-nhom{font-family:'Be Vietnam Pro',Arial,sans-serif;font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--do)}
+.bl-noi b{font-family:'Be Vietnam Pro',Arial,sans-serif;font-weight:800;font-size:18px;line-height:1.35;color:var(--chu)}
+.bl-mota{font-family:'Source Serif 4',Georgia,serif;font-size:15px;line-height:1.55;color:var(--phu);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.bl-noi time{font-size:12.5px;color:var(--phu);font-weight:600;white-space:nowrap;margin-top:auto}
+@media(max-width:560px){.bl-the{flex-direction:column;gap:12px}.bl-anh{flex:none;width:100%;height:auto;aspect-ratio:16/9}.bl-noi b{font-size:17px}}
+@media(min-width:900px){.bl-luoi{grid-template-columns:1fr 1fr}}
+.bvidx h1{font-family:'Playfair Display',Georgia,serif}
 /* ---- bài viết: giao diện máy tính hai cột ---- */
 .gopy{background:#fff;border:1px solid var(--vien);border-radius:16px;padding:24px 26px;margin:6px 18px 26px}.gopy h2{margin:0 0 4px;font-size:22px}.gopy p{margin:6px 0 12px;font-size:15.5px}.gopy small{display:block;margin-top:12px;color:var(--phu);font-size:12.5px;line-height:1.5}
 .gy-nut{display:flex;gap:10px;flex-wrap:wrap}.gy-nut button{font:inherit;font-weight:700;font-size:14.5px;padding:10px 18px;border-radius:99px;border:1.5px solid var(--vien);background:#fff;cursor:pointer;color:var(--ruou)}.gy-nut button.on{background:var(--ruou);border-color:var(--ruou);color:#fff}
@@ -366,7 +381,11 @@ if (bai.length) {
     fs.writeFileSync(path.join(bdir, b.slug + '.html'), khung({ title: b.ten, desc: (b['mo-ta'] || b.ten).slice(0, 158), url, og: 'article', img, body, ld, noindex: !!b.nhap, cls: 'bvp' }));
     if (!b.nhap) urls.push(url);
   });
-  const bodyI = '<div class="hero"><div class="wrap"><small>Kiến thức</small><h1>Bài viết về gạch, ngói, keo Đồng Tâm</h1><p>Cách chọn gạch theo không gian, màu sắc, bề mặt và công năng, kèm link đến từng mẫu.</p></div></div><div class="wrap"><ul class="ds" style="list-style:none;margin:14px 0 0">' + bai.map(b => '<li style="margin:14px 0"><a href="' + b.slug + '.html" style="font-weight:800;font-size:17px">' + esc(b.ten) + '</a><br><span class="ghi" style="margin:0">' + esc(b['mo-ta'] || '') + (b.ngay ? ' · ' + esc(b.ngay) : '') + '</span></li>').join('') + '</ul></div>';
+  // trang danh sách bài viết: thẻ bài có nhãn chuyên mục, ngày dd/mm/yyyy, mô tả tối đa 2 dòng
+  const dmy = d => { const m = String(d || '').match(/^(\d{4})-(\d{2})-(\d{2})$/); return m ? m[3] + '/' + m[2] + '/' + m[1] : String(d || ''); };
+  const anhBai = x => { const sp = x.sp.map(tim).filter(Boolean); const c = sp[0]; return c ? '<img loading="lazy" src="' + ((c.the || [])[0] ? '../' + c.the[0] : (c.imgLocal ? '../' + c.imgLocal : esc(c.img || ''))) + '" alt="">' : '<img loading="lazy" src="../anh/bia-tong-hop.jpg" alt="">'; };
+  const theBai = x => '<a class="bl-the" href="' + x.slug + '.html"><span class="bl-anh">' + anhBai(x) + '</span><span class="bl-noi"><small class="bl-nhom">' + esc(x.nhom || 'Bài viết') + '</small><b>' + esc(x.ten) + '</b><span class="bl-mota">' + esc(x['mo-ta'] || '') + '</span><time>' + esc(dmy(x.ngay)) + '</time></span></a>';
+  const bodyI = '<div class="hero"><div class="wrap"><small>Kiến thức</small><h1>Bài viết về gạch, ngói, keo Đồng Tâm</h1><p>Cách chọn gạch theo không gian, màu sắc, bề mặt và công năng, kèm link đến từng mẫu.</p></div></div><div class="wrap bl-wrap"><div class="bl-luoi">' + bai.filter(x => !x.nhap).map(theBai).join('') + '</div></div>';
   fs.writeFileSync(path.join(bdir, 'index.html'), khung({ title: 'Bài viết về gạch, ngói, keo Đồng Tâm: cách chọn, ứng dụng, tư vấn', desc: 'Kiến thức chọn gạch ốp lát Đồng Tâm theo không gian, màu sắc, bề mặt, công năng, kèm link xem giá lẻ tham khảo từng mẫu.', url: '/bai-viet/', img: absImg('anh/bia-tong-hop.jpg'), body: bodyI })); urls.push('/bai-viet/');
 }
 
