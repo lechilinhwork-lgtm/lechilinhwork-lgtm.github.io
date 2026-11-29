@@ -147,7 +147,7 @@ img.anh-bv{cursor:zoom-in}.lb .lbcap{position:absolute;left:0;right:0;bottom:0;p
 .lbc{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);color:#fff;font-size:13px;font-weight:700;background:rgba(0,0,0,.4);padding:3px 12px;border-radius:99px}
 .dinh{display:none}
 @media(max-width:700px){
-.top .wrap{min-height:46px;gap:12px;flex-wrap:nowrap}.top b{flex:0 0 auto}.top nav{overflow-x:auto;flex-wrap:nowrap;white-space:nowrap;scrollbar-width:none;gap:14px}.top nav::-webkit-scrollbar{display:none}
+.top .wrap{min-height:46px;gap:6px 12px;flex-wrap:wrap;padding-top:8px;padding-bottom:8px}.top b{flex:0 0 auto}.top nav{flex-wrap:wrap;gap:4px 14px;font-size:13px;width:100%}.top nav a{white-space:nowrap}
 .gal .gt{overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none;margin-top:10px}.gt::-webkit-scrollbar{display:none}.gal .gt button{white-space:nowrap;flex:0 0 auto;padding:7px 13px;font-size:13px}
 .gal .gs{flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:4px;scrollbar-width:none}.gs::-webkit-scrollbar{display:none}.gal .gs a{flex:0 0 auto;scroll-snap-align:center}
 .gp,.gx{width:34px;height:34px;font-size:20px}
@@ -186,7 +186,7 @@ function khung(o) {
 <meta property="og:title" content="${esc(o.title)}"><meta property="og:description" content="${esc(o.desc)}"><meta property="og:url" content="${SITE}${o.url}">
 ${o.img ? '<meta property="og:image" content="' + esc(o.img) + '"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="' + esc(o.img) + '">' : ''}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;800&family=Playfair+Display:wght@600;700&family=Source+Serif+4:wght@400;600;700&display=swap">
-<style>${CSS}</style>${o.ld ? '<script type="application/ld+json">' + JSON.stringify(o.ld) + '</script>' : ''}</head><body${o.cls ? ' class="' + o.cls + '"' : ''}>
+<style>${CSS}</style>${o.ld ? '<script type="application/ld+json">' + JSON.stringify(o.ld) + '</script>' : ''}${o.bc ? '<script type="application/ld+json">' + JSON.stringify({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: o.bc.map((x, i) => ({ '@type': 'ListItem', position: i + 1, name: x[0], item: x[1] })) }) + '</script>' : ''}</head><body${o.cls ? ' class="' + o.cls + '"' : ''}>
 <div class="top"><div class="wrap"><b>Dongtam</b><nav><a href="${SITE}/">Chọn gạch theo ngân sách</a><a href="${SITE}/gach/">Gạch</a><a href="${SITE}/ngoi/">Ngói</a><a href="${SITE}/keo/">Keo và ron</a><a href="${SITE}/kinh/">Gạch kính</a>${bai.length ? '<a href="' + SITE + '/bai-viet/">Bài viết</a>' : ''}<a href="${SITE}/#dai-ly">Đại lý gần bạn</a></nav></div></div>
 ${o.body}
 <footer><div class="wrap"><p>${KHONG_CHINH_THUC}</p><p style="margin-top:8px">${GOP_Y}</p></div></footer>${o.dinh ? '<div class="dinh"><div class="g">' + o.dinh.gia + '<small>giá lẻ tham khảo</small></div><a class="nut" href="' + o.dinh.href + '">Nhắn đại lý</a></div>' : ''}</body></html>`;
@@ -313,7 +313,7 @@ ${khoiLoi}<h2>Vật tư đi kèm</h2><p class="ghi" style="font-size:15px">Ốp 
 ${cung.length ? '<h2>Gạch cùng khổ ' + kich + '</h2><div class="luoi">' + cung.map(c => '<a class="the" href="' + c.slug + '.html">' + (c.kho.moi ? '<i class="nh">Mới</i>' : '') + cardAnh(c, '../', esc('Gạch ' + c.ten)) + '<span>' + esc(c.ten) + '<small>' + tien(c.r.le) + ' đ/m²</small></span></a>').join('') + '</div>' : ''}
 <p class="ghi"><a href="./">← Tất cả gạch Đồng Tâm</a> · <a href="kich-thuoc-${s.w}x${s.h}.html">Gạch ${kich}</a></p></div>`;
   const ld = { '@context': 'https://schema.org', '@type': 'Product', name: ten, sku: String(r.sap), mpn: r.ma, brand: { '@type': 'Brand', name: 'Đồng Tâm' }, category: 'Gạch ' + xuong, description: desc, image: (s.the.slice(0, 1).concat(s.thuc.slice(0, 2)).concat(s.faces.slice(0, 1)).length ? s.the.slice(0, 1).concat(s.thuc.slice(0, 2)).concat(s.faces.slice(0, 1)).map(absImg) : (s.img ? [absImg(s.img)] : undefined)) };
-  fs.writeFileSync(path.join(dir, s.slug + '.html'), khung({ title, desc, url, og: 'product', img: absImg(s.the[0] || s.thuc[0] || s.img), body, ld, noindex: s.ngung, dinh: { gia: tien(r.le) + ' đ/m²', href: SITE + '/?sp=' + r.sap + '#dai-ly' } }));
+  fs.writeFileSync(path.join(dir, s.slug + '.html'), khung({ title, desc, url, og: 'product', img: absImg(s.the[0] || s.thuc[0] || s.img), body, ld, bc: [['Trang chủ', SITE + '/'], ['Gạch ốp lát', SITE + '/gach/'], [ten, SITE + url]], noindex: s.ngung, dinh: { gia: tien(r.le) + ' đ/m²', href: SITE + '/?sp=' + r.sap + '#dai-ly' } }));
   if (!s.ngung) urls.push(url);
 });
 
@@ -377,7 +377,7 @@ if (bai.length) {
       + '<div class="wrap tt-wrap">' + thamKhao + '<p class="ghi">Giá và chương trình thay đổi theo từng thời điểm; đại lý báo giá chính xác và chiết khấu theo công trình. <a href="./">← Tất cả bài viết</a></p></div>'
       + gopY(b.ten, b.slug) + '</article><aside class="bv-side">' + muc + mau + cta + '</aside></div>' + khacHtml + '<script src="../gopy-config.js"></script><script>' + BV_JS + GY_JS + ANH_BV_JS + '</script>';
     const img = ah ? absImg('anh/bai-viet/' + ah.trim()) : (dsSp.length ? absImg(dsSp[0].img) : absImg('anh/bia-tong-hop.jpg'));
-    const ld = { '@context': 'https://schema.org', '@type': 'Article', headline: b.ten, description: b['mo-ta'] || '', datePublished: b.ngay || undefined, image: [img], inLanguage: 'vi' };
+    const ld = { '@context': 'https://schema.org', '@type': 'Article', headline: b.ten, description: b['mo-ta'] || '', datePublished: b.ngay || undefined, dateModified: b.ngay || undefined, image: [img], inLanguage: 'vi', mainEntityOfPage: SITE + url, publisher: { '@type': 'Organization', name: 'Đồng Tâm KV23 · Trang tham khảo gạch, ngói, keo', url: SITE + '/' } };
     fs.writeFileSync(path.join(bdir, b.slug + '.html'), khung({ title: b.ten, desc: (b['mo-ta'] || b.ten).slice(0, 158), url, og: 'article', img, body, ld, noindex: !!b.nhap, cls: 'bvp' }));
     if (!b.nhap) urls.push(url);
   });
