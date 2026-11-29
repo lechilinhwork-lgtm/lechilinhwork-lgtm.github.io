@@ -3,7 +3,7 @@
 // Cập nhật đầu mỗi tháng: gửi em file/PDF thông báo mới, em chạy lại. Quá hạn (hetHan) thì trang tự ẩn nhãn và mục này.
 // ma: { SAP: [loại 1=CT1 | 2=CT2, tồn khả dụng (thùng)] } ; chon1/chon2: các mã được ĐẨY lên mục "Giá tốt tháng này" (bán chạy + tồn nhiều + đẹp), theo thứ tự ưu tiên.
 var CT_THANG = {
-  thang: '11/2026', hetHan: '2026-11-30',
+  thang: '12/2026', hetHan: '2026-12-31',
   ten1: 'Giá tốt tháng này', ten2: 'Xả kho',
   chon1: ["10006828","10005630","10005859","10005632","10005760","10001388","10000564","10001262","10000607","10001211","10001120","10005668"],
   chon2: ["10005807","10001389","10006272","10004203","10003671","10005672","10005643","10005671"],
