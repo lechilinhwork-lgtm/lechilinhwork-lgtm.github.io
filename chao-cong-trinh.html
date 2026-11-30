@@ -203,6 +203,7 @@ a{color:inherit;text-decoration:none}
     <div id="tk-dl"></div>
     <div id="ls"></div>
     <button class="nut phu" id="excel">⬇️ Tải Excel danh sách</button>
+    <button class="nut phu" id="xoa-het">Xóa danh sách trên điện thoại này</button>
   </section>
   <p class="ghim">Mẹo: menu trình duyệt → "Thêm vào màn hình chính" để mở nhanh như ứng dụng.<br><span id="dn-tt"></span> <button id="doi-pin">Đăng nhập</button></p>
 </main>
@@ -654,6 +655,7 @@ function taiThongKe(){
   s.src=CT_API+'?action=thongke&ngay=30&pin='+encodeURIComponent(p)+'&callback='+cb;
   document.head.appendChild(s);
 }
+$('xoa-het').onclick=function(){ var n=doc().length; if(!n){ bao('Danh sách đang trống'); return; } if(!confirm('Xóa '+n+' lần ghé khỏi điện thoại này? Hồ sơ đã lưu trên Sheet không bị ảnh hưởng.')) return; ghi([]); phieu.lanId=''; veLichSu(); bao('Đã xóa danh sách trên điện thoại'); };
 $('excel').onclick=function(){
   var ds=doc(); if(!ds.length){ bao('Chưa có dữ liệu'); return; }
   var cot=['Mã công trình','Ngày giờ','Lần','Đại lý','Cửa hàng','Cách (km)','Giai đoạn','Cần','Ghi chú','Tên khách','SĐT khách','Số ảnh','Bản đồ','Hồ sơ','Đã gửi Zalo'];
