@@ -15,7 +15,7 @@ Có người nghĩ cứ chọn viên thật to cho sang. Có người lại thí
 
 ## Giải pháp: chọn đúng khổ, đúng màu, đúng hoa văn
 
-Theo tài liệu đào tạo tư vấn của ngành gạch, một phòng khách nhỏ trông rộng hơn khi anh chị lưu ý ba điều sau.
+Một phòng khách nhỏ trông rộng hơn khi anh chị lưu ý ba điều sau.
 
 **1. Khổ gạch: 60x60 hoặc 80x80 là vừa vặn**
 
