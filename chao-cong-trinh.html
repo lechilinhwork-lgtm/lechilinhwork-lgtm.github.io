@@ -482,7 +482,7 @@ function dongDaiLy(){
   var d=[{t:'CÔNG TRÌNH '+phieu.id+(phieu.gd?' · '+phieu.gd:'')+' · '+homNay(), mau:'#FFFFFF', dam:1}];
   if(phieu.can.length||gc) d.push({t:[phieu.can.length?'Cần: '+phieu.can.join(', '):'', gc].filter(Boolean).join(' · '), mau:'#F3E2B3', dam:1});
   d.push({t:'Gần đại lý: '+x.d.ten+(kc!=null?' (~'+soKm(kc)+')':'')+((ten||sdt)?' · Khách: '+[ten,sdt].filter(Boolean).join(' '):''), mau:'#A9A9A9'});
-  if(CT_API&&phieu.daLuu) d.push({t:'Mở link trong tin Zalo để nhận việc và xem chỉ đường', mau:'#A9A9A9'});
+  if(CT_API&&phieu.daLuu) d.push({t:'Mở link trong tin Zalo để xem ảnh và chỉ đường', mau:'#A9A9A9'});
   return d;
 }
 function dongChuNha(){

@@ -20,7 +20,7 @@ function dangNhap(t){$('so').innerHTML='';$('ds').innerHTML='<div class="the tro
 function tai(){
   var p=pin(); if(!p){dangNhap('Đăng nhập bằng tài khoản SalesTool để xem việc.');return;}
   ctDoc({action:'ds',pin:p},function(r){
-    if(r&&r.ok&&r.ds){D=r;ve();return;}
+    if(r&&r.ok&&r.ds){D=r;D.buoc=['Mới gửi','Đã nhận','Đã liên hệ','Đã báo giá','Khách chốt'];ve();return;}
     if(r&&!r.ok&&/đăng nhập/i.test(r.loi||'')){dangNhap('Phiên đăng nhập đã hết, đăng nhập lại giúp em.');return;}
     $('ds').innerHTML='<div class="the trong">'+esc(r&&!r.ok?r.loi:'Máy chủ chưa cập nhật bản mới. Làm theo hướng dẫn triển khai rồi tải lại.')+'<div class="hang"><button class="b t" id="lai">Tải lại</button></div></div>';$('lai').onclick=tai;
   });
@@ -35,10 +35,10 @@ function ve(){
   $('so').innerHTML='<div class="do"><b>'+tre.length+'</b>trễ hạn</div><div><b>'+con.length+'</b>đang chạy</div><div><b>'+xong.filter(function(x){return x.tt===4;}).length+'</b>chốt đơn</div><div><b>'+xong.filter(function(x){return x.tt===-1;}).length+'</b>không chốt</div>';
   function o(x){
     var v=x.v,t=v.han<now,m=t?'do':v.han-now<12*H?'vang':'xam',k=km(x);
-    return '<div class="the"><div class="dau"><h3>'+esc(x.dlTen||'Chưa giao')+'</h3><span class="n '+m+'">'+(t?'Trễ ':'Còn ')+khoang(v.han-now)+'</span></div><small>'+esc([x.id,x.gd,x.can?'cần '+x.can:'',k!=null?'cách '+ctSoKm(k):'','giao '+ctGio(x.giao)].filter(Boolean).join(' · '))+'</small>'
+    return '<div class="the"><div class="dau"><h3>'+esc(x.dlTen||'Chưa giao')+'</h3><span class="n '+m+'">'+(t?'Trễ ':'Còn ')+khoang(v.han-now)+'</span></div><small>'+esc([x.id,x.gd,x.can?'cần '+x.can:'',k!=null?'cách '+ctSoKm(k):'','gửi '+ctGio(x.giao)].filter(Boolean).join(' · '))+'</small>'
      +'<div class="buoc" role="img" aria-label="'+esc(D.buoc[x.tt])+'">'+D.buoc.map(function(_,i){return '<i class="'+(i<=x.tt?'q':'')+'"></i>';}).join('')+'</div><small>'+esc(D.buoc[x.tt])+(x.tt===0&&!x.gui?' · chưa gửi Zalo':'')+(x.nhac?' · đã nhắc '+x.nhac+' lần':'')+'</small>'
-     +'<div class="viec '+m+'"><b>Việc kế tiếp:</b> '+esc(v.t)+(v.de?'<span class="de">'+esc(v.de)+'</span>':'')+'</div>'
-     +'<div class="hang">'+(x.tt===0&&!x.gui?'<button class="b c" data-gui="'+esc(x.id)+'">Gửi Zalo giao việc</button>':'<button class="b '+(v.ai==='dl'?'c':'')+'" data-nhac="'+esc(x.id)+'">Nhắc Zalo</button>')+(v.ai==='anh'?'<button class="b c" data-ghe="'+esc(x.id)+'">Đã ghé lại</button>':'')
+     +'<div class="viec '+m+'"><b>Việc kế tiếp:</b> '+esc(v.t.replace('xác nhận nhận việc','nhận công trình'))+(v.de?'<span class="de">'+esc(v.de)+'</span>':'')+'</div>'
+     +'<div class="hang">'+(x.tt===0&&!x.gui?'<button class="b c" data-gui="'+esc(x.id)+'">Gửi Zalo công trình</button>':'<button class="b '+(v.ai==='dl'?'c':'')+'" data-nhac="'+esc(x.id)+'">Nhắc Zalo</button>')+(v.ai==='anh'?'<button class="b c" data-ghe="'+esc(x.id)+'">Đã ghé lại</button>':'')
      +'<button class="b" data-chuyen="'+esc(x.id)+'">Chuyển đại lý</button>'+(x.lat?'<a class="b" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/dir/?api=1&destination='+x.lat+','+x.lng+'">Chỉ đường</a>':'')+'</div><div class="lo an" id="ch-'+esc(x.id)+'"></div></div>';
   }
   $('ds').innerHTML=(tre.length?'<h2>Làm ngay <span>quá hạn</span></h2><div class="luoi">'+tre.map(o).join('')+'</div>':'')+(con.length?'<h2>Trong hạn <span>gấp nhất trước</span></h2><div class="luoi">'+con.map(o).join('')+'</div>':'')+(!mo.length?'<div class="the trong" style="margin-top:12px">Không còn việc nào. Chào công trình mới thôi.</div>':'')
@@ -67,14 +67,14 @@ function lam(x,o,tb,nut,sau){
 function moChuyen(x){
   var e=$('ch-'+x.id),g=gan(x); if(!e.classList.toggle('an')){
     e.innerHTML='<select aria-label="Đại lý mới">'+g.map(function(y,i){return '<option value="'+i+'">'+esc(y.d.ten)+(y.k<9999?' · '+ctSoKm(y.k):'')+'</option>';}).join('')+'</select><p class="p">Link của đại lý cũ sẽ hết hiệu lực, hạn tính lại từ đầu.</p><div class="hang"><button class="b t">Xác nhận chuyển</button></div>';
-    e.querySelector('button').onclick=function(){var y=g[+e.querySelector('select').value];lam(x,{viec:'chuyen',dl:y.d.ma,dlTen:y.d.ten,ch:y.c.diaChi},'Đã chuyển sang '+y.d.ten+'. Bấm "Gửi Zalo giao việc".',this);};
+    e.querySelector('button').onclick=function(){var y=g[+e.querySelector('select').value];lam(x,{viec:'chuyen',dl:y.d.ma,dlTen:y.d.ten,ch:y.c.diaChi},'Đã chuyển sang '+y.d.ten+'. Bấm "Gửi Zalo công trình".',this);};
   }
 }
 function veKQ(){
   var q=D.kq,m=D.mucTieu,L=[['Công trình mới 7 ngày qua',q.moiTuan,m.moiTuan,''],['Đại lý nhận đúng hạn',q.nhan,m.nhan,'%'],['Liên hệ khách trong 48 giờ',q.lienHe,m.lienHe,'%'],['Chốt đơn trong 30 ngày',q.chot,m.chot,'%']];
   $('kq').innerHTML='<h2 style="margin-top:0">Mục tiêu <span>30 ngày, '+q.tong+' công trình</span></h2><div class="the">'+L.map(function(k){var co=k[1]!=null,tl=co?Math.min(100,k[1]/k[2]*100):0;return '<div style="margin:8px 0"><div class="dau"><span>'+k[0]+'</span><b>'+(co?k[1]+k[3]:'chưa có')+' / '+k[2]+k[3]+'</b></div><div class="thanh"><i class="'+(tl>=100?'dat':'')+'" style="width:'+tl+'%"></i></div></div>';}).join('')+'<small>Chốt '+q.soChot+' công trình'+(q.m2?', khoảng '+q.m2+' m²':'')+'</small></div>'
-   +'<h2>Theo đại lý</h2><div class="the">'+(q.dl.length?'<table><tr><th>Đại lý</th><th>Giao</th><th>Nhận</th><th>Liên hệ</th><th>Chốt</th></tr>'+q.dl.map(function(x){return '<tr><td>'+esc(x.ten)+'</td><td>'+x.giao+'</td><td>'+x.nhan+'</td><td>'+x.lh+'</td><td>'+x.chot+'</td></tr>';}).join('')+'</table>':'<div class="trong">Chưa có dữ liệu.</div>')+'</div>'
-   +'<h2>Hạn theo giai đoạn</h2><div class="the"><table><tr><th>Giai đoạn</th><th>Nhận việc</th><th>Liên hệ</th><th>Ghé lại</th></tr>'+Object.keys(D.luat).map(function(k){var l=D.luat[k];return '<tr><td>'+esc(k||'Chưa rõ')+'</td><td>'+l[0]+' giờ</td><td>'+(l[1]<48?l[1]+' giờ':l[1]/24+' ngày')+'</td><td>'+l[2]+' ngày</td></tr>';}).join('')+'</table><small>Hạn rơi ngoài 8–18 giờ thì dời sang 10 giờ sáng.</small></div>';
+   +'<h2>Theo đại lý</h2><div class="the">'+(q.dl.length?'<table><tr><th>Đại lý</th><th>Gửi</th><th>Nhận</th><th>Liên hệ</th><th>Chốt</th></tr>'+q.dl.map(function(x){return '<tr><td>'+esc(x.ten)+'</td><td>'+x.giao+'</td><td>'+x.nhan+'</td><td>'+x.lh+'</td><td>'+x.chot+'</td></tr>';}).join('')+'</table>':'<div class="trong">Chưa có dữ liệu.</div>')+'</div>'
+   +'<h2>Hạn theo giai đoạn</h2><div class="the"><table><tr><th>Giai đoạn</th><th>Nhận</th><th>Liên hệ</th><th>Ghé lại</th></tr>'+Object.keys(D.luat).map(function(k){var l=D.luat[k];return '<tr><td>'+esc(k||'Chưa rõ')+'</td><td>'+l[0]+' giờ</td><td>'+(l[1]<48?l[1]+' giờ':l[1]/24+' ngày')+'</td><td>'+l[2]+' ngày</td></tr>';}).join('')+'</table><small>Hạn rơi ngoài 8–18 giờ thì dời sang 10 giờ sáng.</small></div>';
 }
 each('.tab button',function(b){b.onclick=function(){each('.tab button',function(x){x.classList.toggle('on',x===b);});['viec','kq'].forEach(function(i){$(i).classList.toggle('an',i!==b.dataset.t);});window.scrollTo(0,0);};});
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&D)tai();});

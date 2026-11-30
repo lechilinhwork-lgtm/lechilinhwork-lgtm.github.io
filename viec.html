@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
-<title>Công trình giao đại lý</title><meta property="og:title" content="Công trình giao đại lý · Đồng Tâm"><meta name="theme-color" content="#1F2937"><link rel="icon" href="logo-dongtam.png"><link rel="stylesheet" href="viec.css"></head><body>
-<header><div class="w"><h1 id="td">Công trình giao đại lý</h1><p id="ph">Bấm một nút để cập nhật, không cần tài khoản</p></div></header>
+<title>Công trình gửi cửa hàng</title><meta property="og:title" content="Công trình gửi cửa hàng · Đồng Tâm"><meta name="theme-color" content="#1F2937"><link rel="icon" href="logo-dongtam.png"><link rel="stylesheet" href="viec.css"><style>body{font-size:17px}.the h3{font-size:19px}.the small,.p{font-size:15.5px}.n{font-size:14px}.b{font-size:16.5px;min-height:52px}.b.to{font-size:19px;min-height:60px}header p{font-size:15px}</style></head><body>
+<header><div class="w"><h1 id="td">Công trình gửi cửa hàng</h1><p id="ph">Dạ, mình chỉ cần bấm nút, không cần tài khoản</p></div></header>
 <main class="w"><section id="nd" aria-live="polite"><div class="the trong">Đang tải…</div></section></main><div class="toast" id="toast" role="status"></div>
 <script src="tin-ct.js"></script>
 <script>
@@ -12,31 +12,31 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){retur
 function bao(t){var e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(bao.h);bao.h=setTimeout(function(){e.classList.remove('on');},2600);}
 function anh(id,w){return 'https://lh3.googleusercontent.com/d/'+encodeURIComponent(id)+'=w'+w;}
 function loi(t,lai){$('nd').innerHTML='<div class="the trong">'+esc(t)+(lai?'<div class="hang"><button class="b t" id="lai">Thử lại</button></div>':'')+'</div>';if(lai)$('lai').onclick=tai;}
-var id,k,X=null,ban=false;
+var id,k,X=null,ban=false,BUOC=['Mới gửi','Đã nhận','Đã liên hệ','Đã báo giá','Khách chốt'];
 function tai(){
   var h=location.hash.slice(1).split('.'); id=h[0]; k=h[1]||''; X=null;
-  if(!id||!k){loi('Link chưa đúng. Anh/chị mở lại link trong tin Zalo.');return;}
+  if(!id||!k){loi('Link chưa đúng. Nhờ mình mở lại link trong tin Zalo giúp Linh.');return;}
   $('nd').innerHTML='<div class="the trong">Đang tải…</div>';
-  ctDoc({action:'viec',id:id,k:k},function(r){ if(r&&r.ok&&r.k){X=r;ve();} else loi(r&&!r.ok?r.loi:'Tính năng đang được cập nhật, anh/chị mở lại sau ít phút.',r&&r.mang); });
+  ctDoc({action:'viec',id:id,k:k},function(r){ if(r&&r.ok&&r.k){X=r;ve();} else loi(r&&!r.ok?r.loi:'Trang đang được cập nhật, nhờ mình mở lại sau ít phút.',r&&r.mang); });
 }
 window.addEventListener('hashchange',tai);
 function ve(){
   var x=X,b=x.tt,xong=b===4||b===-1,h='';
   $('td').textContent='Công trình '+x.id; $('ph').textContent=x.dlTen;
-  h+='<div class="the"><div class="dau"><h3>'+esc(x.gd||'Chưa rõ giai đoạn')+'</h3><span class="n '+(b===-1?'do':b===4?'xanh':'xam')+'">'+esc(b===-1?'Không chốt':x.buoc[b])+'</span></div>'
+  h+='<div class="the"><div class="dau"><h3>'+esc(x.gd||'Chưa rõ giai đoạn')+'</h3><span class="n '+(b===-1?'do':b===4?'xanh':'xam')+'">'+esc(b===-1?'Khách không chốt':BUOC[b])+'</span></div>'
    +(x.can?'<small>Cần: '+esc(x.can)+'</small>':'')
-   +(b>=0?'<div class="buoc" role="img" aria-label="Bước '+(b+1)+' trên 5">'+x.buoc.map(function(_,i){return '<i class="'+(i<=b?'q':'')+'"></i>';}).join('')+'</div>':'');
-  if(xong) h+='<p class="p" style="margin-top:8px">Công trình đã xong, không cần làm gì thêm.'+(x.m2?' Khoảng '+x.m2+' m².':'')+(x.ly?' Lý do: '+esc(x.ly)+'.':'')+'</p>';
+   +(b>=0?'<div class="buoc" role="img" aria-label="Bước '+(b+1)+' trên 5">'+BUOC.map(function(_,i){return '<i class="'+(i<=b?'q':'')+'"></i>';}).join('')+'</div>':'');
+  if(xong) h+='<p class="p" style="margin-top:8px">Dạ công trình này đã xong, cảm ơn cửa hàng nhiều ạ.'+(x.m2?' Khoảng '+x.m2+' m².':'')+(x.ly?' Lý do: '+esc(x.ly)+'.':'')+'</p>';
   else {
-    if(b===0&&x.v&&!/báo chưa nhận/.test(x.v.t)) h+='<p class="p" style="margin-top:8px">Nhờ anh/chị nhận trước <b>'+ctGio(x.v.han)+'</b></p>';
-    if(x.v&&/báo chưa nhận/.test(x.v.t)) h+='<p class="p" style="margin-top:8px">Đã báo em Linh là cửa hàng đang bận. Nếu nhận được, anh/chị vẫn bấm "Nhận việc".</p>';
+    if(b===0&&x.v&&!/báo chưa nhận/.test(x.v.t)) h+='<p class="p" style="margin-top:8px">Dạ nhờ mình xem giúp Linh'+(x.v.han>Date.now()?' trước <b>'+ctGio(x.v.han)+'</b>':'')+' ạ.</p>';
+    if(x.v&&/báo chưa nhận/.test(x.v.t)) h+='<p class="p" style="margin-top:8px">Dạ Linh đã biết cửa hàng đang bận. Khi nào thuận tiện, mình vẫn bấm "Nhận công trình" được ạ.</p>';
     h+='<div class="hang">';
-    if(b===0) h+='<button class="b c to" data-b="1">Nhận việc</button>'+(x.v&&/báo chưa nhận/.test(x.v.t)?'':'<button class="b" id="ban">Chưa nhận được</button>');
+    if(b===0) h+='<button class="b c to" data-b="1">Nhận công trình</button>'+(x.v&&/báo chưa nhận/.test(x.v.t)?'':'<button class="b" id="ban">Cửa hàng đang bận</button>');
     if(b===1) h+='<button class="b c to" data-b="2">Đã liên hệ khách</button>';
     if(b===2) h+='<button class="b c to" data-b="3">Đã báo giá</button>';
-    if(b===3) h+='<button class="b c to" data-mo="chot">Chốt đơn</button>';
-    if(b>0) h+='<button class="b" data-mo="rot">Không chốt / hẹn sau</button>';
-    h+='</div><div class="lo an" id="chot"><label class="p" for="m2">Khoảng bao nhiêu m² (không bắt buộc)</label><input id="m2" inputmode="decimal"><div class="hang"><button class="b t" id="luu-chot">Lưu chốt đơn</button></div></div>'
+    if(b===3) h+='<button class="b c to" data-mo="chot">Khách đã chốt</button>';
+    if(b>0) h+='<button class="b" data-mo="rot">Khách chưa mua / hẹn sau</button>';
+    h+='</div><div class="lo an" id="chot"><label class="p" for="m2">Khoảng bao nhiêu m² (không bắt buộc)</label><input id="m2" inputmode="decimal"><div class="hang"><button class="b t" id="luu-chot">Lưu</button></div></div>'
      +'<div class="lo an" id="rot"><label class="p" for="ly">Lý do</label><select id="ly">'+x.lyDo.map(function(l){return '<option>'+esc(l)+'</option>';}).join('')+'</select><div class="hang"><button class="b t" id="luu-rot">Lưu</button></div></div>';
   }
   h+='</div>';
@@ -45,8 +45,8 @@ function ve(){
   var a=[],gc=[];(x.lan||[]).forEach(function(l){l.anh.forEach(function(i){a.push(i);});if(l.ghiChu)gc.push(ctGio(l.t)+': '+l.ghiChu);});
   if(a.length) h+='<div class="the"><h3>Ảnh công trình</h3><div class="anhs">'+a.slice(0,13).map(function(i,n){return '<a target="_blank" rel="noopener noreferrer" aria-label="Xem ảnh '+(n+1)+'" href="'+anh(i,1600)+'" style="background-image:url(\''+anh(i,n?400:1000)+'\')"></a>';}).join('')+'</div></div>';
   if(gc.length) h+='<div class="the"><h3>Ghi chú</h3>'+gc.map(function(g){return '<p class="p">'+esc(g)+'</p>';}).join('')+'</div>';
-  if(x.khac&&x.khac.length) h+='<div class="the"><h3>Công trình khác của cửa hàng ('+x.khac.length+')</h3>'+x.khac.map(function(c){return '<a class="o" href="#'+esc(c.id)+'.'+esc(c.k)+'"><span><b>'+esc(c.id)+'</b><br><small>'+esc([c.gd,c.can?'cần '+c.can:''].filter(Boolean).join(', '))+'</small></span><span class="n xam">'+esc(x.buoc[c.tt])+'</span></a>';}).join('')+'</div>';
-  h+='<p class="p" style="text-align:center">Link này dành riêng cho cửa hàng, anh/chị đừng chuyển tiếp cho khách.</p>';
+  if(x.khac&&x.khac.length) h+='<div class="the"><h3>Công trình khác của cửa hàng ('+x.khac.length+')</h3>'+x.khac.map(function(c){return '<a class="o" href="#'+esc(c.id)+'.'+esc(c.k)+'"><span><b>'+esc(c.id)+'</b><br><small>'+esc([c.gd,c.can?'cần '+c.can:''].filter(Boolean).join(', '))+'</small></span><span class="n xam">'+esc(BUOC[c.tt])+'</span></a>';}).join('')+'</div>';
+  h+='<p class="p" style="text-align:center">Link này dành riêng cho cửa hàng, nhờ mình đừng chuyển cho khách ạ.</p>';
   $('nd').innerHTML=h;
   each('[data-b]',function(e){e.onclick=function(){gui({viec:'buoc',b:+e.dataset.b});};});
   each('[data-mo]',function(e){e.onclick=function(){['chot','rot'].forEach(function(i){$(i).classList.toggle('an',i!==e.dataset.mo);});};});
@@ -58,8 +58,8 @@ function each(q,f){Array.prototype.forEach.call(document.querySelectorAll(q),f);
 function gui(o){
   if(ban) return; ban=true; each('#nd button',function(b){b.disabled=true;});
   o.act='dl'; o.id=id; o.k=k;
-  ctGhi(o).then(function(r){ ban=false; if(r&&r.ok){X=r;ve();bao('Đã cập nhật, cảm ơn anh/chị');window.scrollTo(0,0);} else {bao(r&&r.loi||'Chưa lưu được');setTimeout(tai,1500);} })
-   .catch(function(){ ban=false; each('#nd button',function(b){b.disabled=false;}); bao('Mạng yếu, chưa lưu được. Bấm lại giúp em.'); });
+  ctGhi(o).then(function(r){ ban=false; if(r&&r.ok){X=r;ve();bao('Dạ đã ghi nhận, cảm ơn mình nhiều ạ');window.scrollTo(0,0);} else {bao(r&&r.loi||'Chưa lưu được');setTimeout(tai,1500);} })
+   .catch(function(){ ban=false; each('#nd button',function(b){b.disabled=false;}); bao('Mạng yếu, chưa lưu được. Nhờ mình bấm lại giúp Linh.'); });
 }
 tai();
 })();
