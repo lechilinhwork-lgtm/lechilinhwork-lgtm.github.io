@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
-<title>Công trình gửi cửa hàng</title><meta property="og:title" content="Công trình gửi cửa hàng · Đồng Tâm"><meta name="theme-color" content="#1F2937"><link rel="icon" href="logo-dongtam.png"><link rel="stylesheet" href="viec.css"><style>body{font-size:17px}.the h3{font-size:19px}.the small,.p{font-size:15.5px}.n{font-size:14px}.b{font-size:16.5px;min-height:52px}.b.to{font-size:19px;min-height:60px}header p{font-size:15px}</style></head><body>
+<title>Công trình gửi cửa hàng</title><meta property="og:title" content="Công trình gửi cửa hàng · Đồng Tâm"><meta name="theme-color" content="#1F2937"><link rel="icon" href="logo-dongtam.png"><link rel="stylesheet" href="viec.css"><style>body{font-size:17px}.the h3{font-size:19px}.the small,.p{font-size:15.5px}.n{font-size:14px}.b{font-size:16.5px;min-height:52px}.b.to{font-size:19px;min-height:60px}header p{font-size:15px}.b.zl{background:#0068FF;border-color:#0068FF;color:#fff}.hoi{border:2px solid var(--do)}</style></head><body>
 <header><div class="w"><h1 id="td">Công trình gửi cửa hàng</h1><p id="ph">Dạ, mình chỉ cần bấm nút, không cần tài khoản</p></div></header>
 <main class="w"><section id="nd" aria-live="polite"><div class="the trong">Đang tải…</div></section></main><div class="toast" id="toast" role="status"></div>
-<script src="tin-ct.js"></script>
+<script src="dai-ly.js"></script><script src="tin-ct.js"></script>
 <script>
 (function(){
 'use strict';
@@ -12,17 +12,19 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){retur
 function bao(t){var e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(bao.h);bao.h=setTimeout(function(){e.classList.remove('on');},2600);}
 function anh(id,w){return 'https://lh3.googleusercontent.com/d/'+encodeURIComponent(id)+'=w'+w;}
 function loi(t,lai){$('nd').innerHTML='<div class="the trong">'+esc(t)+(lai?'<div class="hang"><button class="b t" id="lai">Thử lại</button></div>':'')+'</div>';if(lai)$('lai').onclick=tai;}
-var id,k,X=null,ban=false,BUOC=['Mới gửi','Đã nhận','Đã liên hệ','Đã báo giá','Khách chốt'];
+var id,k,X=null,ban=false,hoi=false,BUOC=['Mới gửi','Đã nhận','Đã liên hệ','Đã báo giá','Khách chốt'];
 function tai(){
   var h=location.hash.slice(1).split('.'); id=h[0]; k=h[1]||''; X=null;
   if(!id||!k){loi('Link chưa đúng. Nhờ mình mở lại link trong tin Zalo giúp em.');return;}
   $('nd').innerHTML='<div class="the trong">Đang tải…</div>';
   ctDoc({action:'viec',id:id,k:k},function(r){ if(r&&r.ok&&r.k){X=r;ve();} else loi(r&&!r.ok?r.loi:'Trang đang được cập nhật, nhờ mình mở lại sau ít phút.',r&&r.mang); });
 }
-window.addEventListener('hashchange',tai);
+window.addEventListener('hashchange',function(){hoi=false;tai();});
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&hoi&&X&&X.tt===1&&!ban){ve();window.scrollTo(0,0);}});
 function ve(){
   var x=X,b=x.tt,xong=b===4||b===-1,h='';
   $('td').textContent='Công trình '+x.id; $('ph').textContent=x.dlTen;
+  if(hoi&&b===1) h+='<div class="the hoi"><h3>Mình gặp được khách chưa ạ?</h3><div class="hang"><button class="b c" data-b="2">Dạ gặp rồi</button><button class="b" id="chua-gap">Chưa gặp</button></div></div>';
   h+='<div class="the"><div class="dau"><h3>'+esc(x.gd||'Chưa rõ giai đoạn')+'</h3><span class="n '+(b===-1?'do':b===4?'xanh':'xam')+'">'+esc(b===-1?'Khách không chốt':BUOC[b])+'</span></div>'
    +(x.can?'<small>Cần: '+esc(x.can)+'</small>':'')
    +(b>=0?'<div class="buoc" role="img" aria-label="Bước '+(b+1)+' trên 5">'+BUOC.map(function(_,i){return '<i class="'+(i<=b?'q':'')+'"></i>';}).join('')+'</div>':'');
@@ -40,25 +42,44 @@ function ve(){
      +'<div class="lo an" id="rot"><label class="p" for="ly">Lý do</label><select id="ly">'+x.lyDo.map(function(l){return '<option>'+esc(l)+'</option>';}).join('')+'</select><div class="hang"><button class="b t" id="luu-rot">Lưu</button></div></div>';
   }
   h+='</div>';
-  if(x.ten||x.sdt) h+='<div class="the"><h3>Khách</h3><small>'+esc([x.ten,x.sdt].filter(Boolean).join(' · '))+'</small>'+(x.sdt?'<div class="hang"><a class="b" href="tel:'+esc(String(x.sdt).replace(/[^\d+]/g,''))+'">Gọi khách</a></div>':'')+'</div>';
+  var s=soKhach(x.sdt);
+  h+='<div class="the"><h3>Khách hàng</h3>'+(x.ten?'<p style="font-size:18px;font-weight:700">'+esc(x.ten)+'</p>':'')+(s?'<p style="font-size:20px;font-weight:700;letter-spacing:.5px">'+soDep(s)+'</p>':'<p class="p">Chưa có số của khách. Mình ghé công trình, hoặc nhắn em Linh hỏi thêm ạ.</p>');
+  if(s) h+='<div class="hang"><a class="b t" data-lh href="tel:'+s+'">Gọi khách</a><a class="b zl" id="zalo-kh" href="https://zalo.me/'+s+'" target="_blank" rel="noopener noreferrer">Zalo khách</a></div><p class="p" style="margin-top:8px">Bấm "Zalo khách" là lời chào đã chép sẵn: giữ ô chat, bấm Dán, rồi Gửi.</p><div class="hang"><button class="b" id="chep-so">Chép số</button><button class="b" id="xem-tin">Xem lời chào</button></div>';
+  else h+='<div class="hang"><button class="b" id="xem-tin">Xem lời chào soạn sẵn</button></div>';
+  h+='<div class="an" id="tin-kh"><pre>'+esc(tinKhach())+'</pre><div class="hang"><button class="b" id="chep-tin">Chép lời chào</button></div></div></div>';
   if(x.lat&&x.lng) h+='<div class="the"><h3>Vị trí</h3><div class="hang"><a class="b t" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/dir/?api=1&destination='+x.lat+','+x.lng+'">Chỉ đường</a></div></div>';
   var a=[],gc=[];(x.lan||[]).forEach(function(l){l.anh.forEach(function(i){a.push(i);});if(l.ghiChu)gc.push(ctGio(l.t)+': '+l.ghiChu);});
   if(a.length) h+='<div class="the"><h3>Ảnh công trình</h3><div class="anhs">'+a.slice(0,13).map(function(i,n){return '<a target="_blank" rel="noopener noreferrer" aria-label="Xem ảnh '+(n+1)+'" href="'+anh(i,1600)+'" style="background-image:url(\''+anh(i,n?400:1000)+'\')"></a>';}).join('')+'</div></div>';
   if(gc.length) h+='<div class="the"><h3>Ghi chú</h3>'+gc.map(function(g){return '<p class="p">'+esc(g)+'</p>';}).join('')+'</div>';
   if(x.khac&&x.khac.length) h+='<div class="the"><h3>Công trình khác của cửa hàng ('+x.khac.length+')</h3>'+x.khac.map(function(c){return '<a class="o" href="#'+esc(c.id)+'.'+esc(c.k)+'"><span><b>'+esc(c.id)+'</b><br><small>'+esc([c.gd,c.can?'cần '+c.can:''].filter(Boolean).join(', '))+'</small></span><span class="n xam">'+esc(BUOC[c.tt])+'</span></a>';}).join('')+'</div>';
+  h+='<div class="the"><h3>Cần em hỗ trợ?</h3><p class="p">Mẫu thật, báo giá, hay chưa có số khách, mình nhắn em Linh ạ.</p><div class="hang"><a class="b zl" id="zalo-linh" href="https://zalo.me/'+ZALO_TU_VAN+'" target="_blank" rel="noopener noreferrer">Zalo em Linh</a><a class="b" href="tel:'+ZALO_TU_VAN+'">Gọi em Linh</a></div></div>';
   h+='<p class="p" style="text-align:center">Link này dành riêng cho cửa hàng, nhờ mình đừng chuyển cho khách ạ.</p>';
   $('nd').innerHTML=h;
+  each('[data-lh],#zalo-kh',function(e){e.addEventListener('click',function(){hoi=true;});});
+  if($('zalo-kh')) $('zalo-kh').addEventListener('click',function(){ctChep(tinKhach());bao('Đã chép lời chào');});
+  $('zalo-linh').addEventListener('click',function(){ctChep('Chào Linh, '+x.dlTen+' hỏi về công trình '+x.id+': ');});
+  if($('chep-so')) $('chep-so').onclick=function(){ctChep(s);bao('Đã chép số '+soDep(s));};
+  $('xem-tin').onclick=function(){$('tin-kh').classList.toggle('an');};
+  $('chep-tin').onclick=function(){ctChep(tinKhach());bao('Đã chép lời chào');};
+  if($('chua-gap')) $('chua-gap').onclick=function(){hoi=false;ve();};
   each('[data-b]',function(e){e.onclick=function(){gui({viec:'buoc',b:+e.dataset.b});};});
   each('[data-mo]',function(e){e.onclick=function(){['chot','rot'].forEach(function(i){$(i).classList.toggle('an',i!==e.dataset.mo);});};});
   if($('ban')) $('ban').onclick=function(){gui({viec:'ban'});};
   if($('luu-chot')) $('luu-chot').onclick=function(){gui({viec:'buoc',b:4,m2:parseFloat($('m2').value.replace(/\./g,'').replace(',','.'))||0});};
   if($('luu-rot')) $('luu-rot').onclick=function(){gui({viec:'rot',ly:$('ly').value});};
 }
+function soKhach(v){var n=String(v||'').replace(/\D/g,'');if(/^84\d{9}$/.test(n))n='0'+n.slice(2);if(/^[1-9]\d{8}$/.test(n))n='0'+n;return /^0\d{9,10}$/.test(n)?n:'';}
+function soDep(n){return n.length===10?n.slice(0,4)+' '+n.slice(4,7)+' '+n.slice(7):n;}
+// Lời chào đại lý gửi khách: kèm trang chọn gạch, mọi nút liên hệ trong đó dẫn về chính cửa hàng này
+function tinKhach(){
+  var x=X,d=timDaiLy(x.dl),ch=0;if(d)d.cuaHang.forEach(function(c,n){if(c.diaChi===x.ch)ch=n;});
+  return 'Chào '+(x.ten||'anh/chị')+', cửa hàng '+x.dlTen+', đại lý gạch Đồng Tâm gần công trình nhà mình ạ.\nCửa hàng có mẫu thật để xem'+(x.ch?' tại '+x.ch:'')+'. Nhà mình cần tư vấn hay báo giá, nhắn lại giúp cửa hàng nha.\nXem trước mẫu và giá niêm yết: '+CT_TRANG+'?ct='+x.id+(x.dl?'&dl='+x.dl+'.'+ch:'');
+}
 function each(q,f){Array.prototype.forEach.call(document.querySelectorAll(q),f);}
 function gui(o){
   if(ban) return; ban=true; each('#nd button',function(b){b.disabled=true;});
   o.act='dl'; o.id=id; o.k=k;
-  ctGhi(o).then(function(r){ ban=false; if(r&&r.ok){X=r;ve();bao('Dạ đã ghi nhận, cảm ơn mình nhiều ạ');window.scrollTo(0,0);} else {bao(r&&r.loi||'Chưa lưu được');setTimeout(tai,1500);} })
+  ctGhi(o).then(function(r){ ban=false; if(r&&r.ok){X=r;hoi=false;ve();bao('Dạ đã ghi nhận, cảm ơn mình nhiều ạ');window.scrollTo(0,0);} else {bao(r&&r.loi||'Chưa lưu được');setTimeout(tai,1500);} })
    .catch(function(){ ban=false; each('#nd button',function(b){b.disabled=false;}); bao('Mạng yếu, chưa lưu được. Nhờ mình bấm lại giúp em.'); });
 }
 tai();
