@@ -18,26 +18,26 @@ function ctGhi(o){
 function ctChep(t){ if(navigator.clipboard) return navigator.clipboard.writeText(t).catch(function(){}); var a=document.createElement('textarea'); a.value=t; document.body.appendChild(a); a.select(); try{document.execCommand('copy');}catch(e){} a.remove(); return Promise.resolve(); }
 // ----- Mẫu tin -----
 // x: {id,k,dlTen,gd,can,km,ghiChu,khach,han,ghe}
-// Lời lẽ cho đại lý lớn tuổi: nhờ, dạ, ạ; xưng "Linh"; không dùng "giao việc / nhận việc", không hối thúc
+// Lời lẽ cho đại lý lớn tuổi: nhờ, dạ, ạ; xưng "em Linh"; không dùng "giao việc / nhận việc", không hối thúc
 function ctTinGiao(x){
-  var d=[x.ghe?'Dạ, Linh Đồng Tâm cập nhật công trình '+x.id+' để '+x.dlTen+' nắm thêm ạ:':'Dạ, Linh Đồng Tâm gửi '+x.dlTen+' một công trình'+(x.km!=null?' cách cửa hàng '+ctSoKm(x.km):'')+' ạ:'];
+  var d=[x.ghe?'Dạ, em Linh Đồng Tâm cập nhật công trình '+x.id+' để '+x.dlTen+' nắm thêm ạ:':'Dạ, em Linh Đồng Tâm gửi '+x.dlTen+' một công trình'+(x.km!=null?' cách cửa hàng '+ctSoKm(x.km):'')+' ạ:'];
   var y=[x.gd,x.can?'cần '+x.can:''].filter(Boolean).join(', '); if(y) d.push('• '+y);
   if(x.ghiChu) d.push('• Ghi chú: '+x.ghiChu);
   if(x.khach) d.push('• Khách: '+x.khach);
   d.push('');
   if(x.k){
     if(x.ghe) d.push('Ảnh mới và thông tin ở đây ạ:');
-    else d.push((x.han>Date.now()?'Nhờ mình xem giúp Linh trước '+ctGio(x.han)+', ảnh':'Nhờ mình xem giúp Linh, ảnh')+' và chỉ đường ở đây. Nhận được thì mình bấm "Nhận công trình" giúp Linh nha:');
+    else d.push((x.han>Date.now()?'Nhờ mình xem giúp em trước '+ctGio(x.han)+', ảnh':'Nhờ mình xem giúp em, ảnh')+' và chỉ đường ở đây. Nhận được thì mình bấm "Nhận công trình" giúp em nha:');
     d.push(ctLinkViec(x.id,x.k));
   }
   else if(x.map) d.push('Chỉ đường: '+x.map);
-  d.push('Linh cảm ơn nhiều ạ.');
+  d.push('Em cảm ơn nhiều ạ.');
   return d.join('\n');
 }
 function ctTinNhac(x){
   var l=ctLinkViec(x.id,x.k), gd=x.gd?' ('+x.gd.toLowerCase()+')':'';
-  if(x.tt===0) return 'Dạ, Linh Đồng Tâm hỏi thăm công trình '+x.id+gd+' Linh gửi, mình xem giúp được chưa ạ?\n'+l+'\nNếu cửa hàng đang bận thì mình bấm "Cửa hàng đang bận", Linh nhờ nơi khác, không sao đâu ạ.';
-  if(x.tt===1) return 'Dạ, công trình '+x.id+gd+' mình gặp khách chưa ạ? Cần mẫu hay báo giá gì mình nhắn Linh hỗ trợ liền.\nCó gì mới mình bấm giúp Linh ở đây: '+l;
-  if(x.tt===2) return 'Dạ, công trình '+x.id+gd+' mình báo giá cho khách chưa ạ? Khách muốn xem mẫu thật thì mình nhắn Linh.\nCó gì mới mình bấm giúp Linh ở đây: '+l;
-  return 'Dạ, công trình '+x.id+gd+' khách trả lời sao rồi ạ? Được hay chưa mình bấm giúp Linh ở đây nha: '+l;
+  if(x.tt===0) return 'Dạ, em Linh Đồng Tâm hỏi thăm công trình '+x.id+gd+' em gửi, mình xem giúp được chưa ạ?\n'+l+'\nNếu cửa hàng đang bận thì mình bấm "Cửa hàng đang bận", em nhờ nơi khác, không sao đâu ạ.';
+  if(x.tt===1) return 'Dạ, công trình '+x.id+gd+' mình gặp khách chưa ạ? Cần mẫu hay báo giá gì mình nhắn em hỗ trợ liền.\nCó gì mới mình bấm giúp em ở đây: '+l;
+  if(x.tt===2) return 'Dạ, công trình '+x.id+gd+' mình báo giá cho khách chưa ạ? Khách muốn xem mẫu thật thì mình nhắn em.\nCó gì mới mình bấm giúp em ở đây: '+l;
+  return 'Dạ, công trình '+x.id+gd+' khách trả lời sao rồi ạ? Được hay chưa mình bấm giúp em ở đây nha: '+l;
 }

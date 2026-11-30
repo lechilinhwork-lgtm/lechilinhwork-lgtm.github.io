@@ -15,7 +15,7 @@ function loi(t,lai){$('nd').innerHTML='<div class="the trong">'+esc(t)+(lai?'<di
 var id,k,X=null,ban=false,BUOC=['Mới gửi','Đã nhận','Đã liên hệ','Đã báo giá','Khách chốt'];
 function tai(){
   var h=location.hash.slice(1).split('.'); id=h[0]; k=h[1]||''; X=null;
-  if(!id||!k){loi('Link chưa đúng. Nhờ mình mở lại link trong tin Zalo giúp Linh.');return;}
+  if(!id||!k){loi('Link chưa đúng. Nhờ mình mở lại link trong tin Zalo giúp em.');return;}
   $('nd').innerHTML='<div class="the trong">Đang tải…</div>';
   ctDoc({action:'viec',id:id,k:k},function(r){ if(r&&r.ok&&r.k){X=r;ve();} else loi(r&&!r.ok?r.loi:'Trang đang được cập nhật, nhờ mình mở lại sau ít phút.',r&&r.mang); });
 }
@@ -28,8 +28,8 @@ function ve(){
    +(b>=0?'<div class="buoc" role="img" aria-label="Bước '+(b+1)+' trên 5">'+BUOC.map(function(_,i){return '<i class="'+(i<=b?'q':'')+'"></i>';}).join('')+'</div>':'');
   if(xong) h+='<p class="p" style="margin-top:8px">Dạ công trình này đã xong, cảm ơn cửa hàng nhiều ạ.'+(x.m2?' Khoảng '+x.m2+' m².':'')+(x.ly?' Lý do: '+esc(x.ly)+'.':'')+'</p>';
   else {
-    if(b===0&&x.v&&!/báo chưa nhận/.test(x.v.t)) h+='<p class="p" style="margin-top:8px">Dạ nhờ mình xem giúp Linh'+(x.v.han>Date.now()?' trước <b>'+ctGio(x.v.han)+'</b>':'')+' ạ.</p>';
-    if(x.v&&/báo chưa nhận/.test(x.v.t)) h+='<p class="p" style="margin-top:8px">Dạ Linh đã biết cửa hàng đang bận. Khi nào thuận tiện, mình vẫn bấm "Nhận công trình" được ạ.</p>';
+    if(b===0&&x.v&&!/báo chưa nhận/.test(x.v.t)) h+='<p class="p" style="margin-top:8px">Dạ nhờ mình xem giúp em'+(x.v.han>Date.now()?' trước <b>'+ctGio(x.v.han)+'</b>':'')+' ạ.</p>';
+    if(x.v&&/báo chưa nhận/.test(x.v.t)) h+='<p class="p" style="margin-top:8px">Dạ em đã biết cửa hàng đang bận. Khi nào thuận tiện, mình vẫn bấm "Nhận công trình" được ạ.</p>';
     h+='<div class="hang">';
     if(b===0) h+='<button class="b c to" data-b="1">Nhận công trình</button>'+(x.v&&/báo chưa nhận/.test(x.v.t)?'':'<button class="b" id="ban">Cửa hàng đang bận</button>');
     if(b===1) h+='<button class="b c to" data-b="2">Đã liên hệ khách</button>';
@@ -59,7 +59,7 @@ function gui(o){
   if(ban) return; ban=true; each('#nd button',function(b){b.disabled=true;});
   o.act='dl'; o.id=id; o.k=k;
   ctGhi(o).then(function(r){ ban=false; if(r&&r.ok){X=r;ve();bao('Dạ đã ghi nhận, cảm ơn mình nhiều ạ');window.scrollTo(0,0);} else {bao(r&&r.loi||'Chưa lưu được');setTimeout(tai,1500);} })
-   .catch(function(){ ban=false; each('#nd button',function(b){b.disabled=false;}); bao('Mạng yếu, chưa lưu được. Nhờ mình bấm lại giúp Linh.'); });
+   .catch(function(){ ban=false; each('#nd button',function(b){b.disabled=false;}); bao('Mạng yếu, chưa lưu được. Nhờ mình bấm lại giúp em.'); });
 }
 tai();
 })();
