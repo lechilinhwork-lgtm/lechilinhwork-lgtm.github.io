@@ -5,7 +5,7 @@
 <nav class="tab"><div class="w"><button data-t="viec" class="on">Việc hôm nay</button><button data-t="kq">Kết quả</button><a href="chao-cong-trinh.html">Chào mới</a></div></nav>
 <main class="w"><section id="viec"><div id="so" class="so"></div><div id="ds"><div class="the trong">Đang tải…</div></div></section><section id="kq" class="an"></section></main>
 <div class="toast" id="toast" role="status"></div>
-<script src="dai-ly.js"></script><script src="tin-ct.js"></script>
+<script src="dai-ly.js"></script><script src="zalo.js"></script><script src="tin-ct.js"></script>
 <script>
 (function(){
 'use strict';
@@ -44,7 +44,7 @@ function ve(){
   $('ds').innerHTML=(tre.length?'<h2>Làm ngay <span>quá hạn</span></h2><div class="luoi">'+tre.map(o).join('')+'</div>':'')+(con.length?'<h2>Trong hạn <span>gấp nhất trước</span></h2><div class="luoi">'+con.map(o).join('')+'</div>':'')+(!mo.length?'<div class="the trong" style="margin-top:12px">Không còn việc nào. Chào công trình mới thôi.</div>':'')
    +(xong.length?'<h2>Đã xong <span>30 ngày</span></h2><div class="the">'+xong.map(function(x){return '<div class="o"><span><b>'+esc(x.id)+'</b> · '+esc(x.dlTen)+'<br><small>'+esc(x.tt===4?(x.m2?'Khoảng '+x.m2+' m²':'Chốt đơn'):x.ly)+'</small></span>'+(x.tt===-1?'<button class="b" style="flex:0 0 auto" data-molai="'+esc(x.id)+'">Mở lại</button>':'<span class="n xanh">Chốt</span>')+'</div>';}).join('')+'</div>':'');
   veKQ();
-  each('#kq [data-ch]',function(e){e.onclick=function(){var d=timDaiLy(e.dataset.ch);ctChep('Dạ, em Linh Đồng Tâm gửi mình trang công trình của cửa hàng, mở lúc nào cũng xem được ạ:\n'+CT_TRANG+'cua-hang.html#'+e.dataset.ch+'.'+e.dataset.k+'\nMình lưu ra màn hình điện thoại cho tiện nha. Em cảm ơn nhiều ạ.');bao('Đã chép tin. Trong Zalo bấm giữ ô chat → Dán → Gửi');var z=d&&String(d.cuaHang[0].sdt||'').replace(/\D/g,'');if(z)setTimeout(function(){location.href='https://zalo.me/'+z;},800);};});
+  each('#kq [data-ch]',function(e){e.onclick=function(){var d=timDaiLy(e.dataset.ch);ctChep('Dạ, em Linh Đồng Tâm gửi mình trang công trình của cửa hàng, mở lúc nào cũng xem được ạ:\n'+CT_TRANG+'cua-hang.html#'+e.dataset.ch+'.'+e.dataset.k+'\nMình lưu ra màn hình điện thoại cho tiện nha. Em cảm ơn nhiều ạ.');bao('Đã chép tin. Trong Zalo bấm giữ ô chat → Dán → Gửi');var z=d&&String(d.cuaHang[0].sdt||'').replace(/\D/g,'');if(z)zaloMo(z);};});
   function t(id){return D.ds.filter(function(x){return x.id===id;})[0];}
   each('[data-nhac]',function(e){e.onclick=function(){zalo(t(e.dataset.nhac),'nhac',e);};});
   each('[data-gui]',function(e){e.onclick=function(){zalo(t(e.dataset.gui),'gui',e);};});
@@ -56,7 +56,8 @@ function zalo(x,viec,nut){
   var d=timDaiLy(x.dl); if(!d){bao('Công trình chưa có đại lý');return;}
   var s=String(cuaHang(d,x.ch).sdt||d.cuaHang[0].sdt||'').replace(/\D/g,''),tin=viec==='gui'?ctTinGiao({id:x.id,k:x.k,dlTen:x.dlTen,gd:x.gd,can:x.can,km:km(x),han:x.v.han}):ctTinNhac(x);
   ctChep(tin);
-  lam(x,{viec:viec},'Đã chép tin. Trong Zalo bấm giữ ô chat → Dán → Gửi',nut,function(){ if(s) setTimeout(function(){location.href='https://zalo.me/'+s;},700); });
+  lam(x,{viec:viec},'Đã chép tin. Trong Zalo bấm giữ ô chat → Dán → Gửi',nut);
+  if(s) zaloMo(s);   // mở ngay trong lúc bấm, không chờ máy chủ
 }
 function lam(x,o,tb,nut,sau){
   if(nut) nut.disabled=true; o.act='anh'; o.id=x.id; o.pin=pin();

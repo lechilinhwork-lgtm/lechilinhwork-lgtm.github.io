@@ -222,7 +222,7 @@ a{color:inherit;text-decoration:none}
   <small id="qr-link" style="word-break:break-all"></small>
   <button class="nut luu" id="qr-dong" style="margin-top:12px">Đóng</button>
 </div></div>
-<script src="dai-ly.js"></script>
+<script src="dai-ly.js"></script><script src="zalo.js"></script>
 <script src="tin-ct.js"></script>
 <script>
 (function(){
@@ -558,7 +558,7 @@ $('gui-cn').onclick=function(){
 function moZaloCN(sdt){
   chep(tinChuNha()).then(function(){
     daGuiCN();
-    if(sdt){ bao('Đã chép tin. Trong Zalo bấm giữ ô chat → Dán'); setTimeout(function(){ location.href='https://zalo.me/'+sdt; },700); }
+    if(sdt){ bao('Đã chép tin. Trong Zalo bấm giữ ô chat → Dán'); zaloMo(sdt); }
     else bao('Đã chép tin. Mở Zalo của chủ nhà rồi dán (hoặc ghi SĐT khách để mở thẳng).');
   });
 }
@@ -578,7 +578,7 @@ function moZalo(){
   chep(soanTin()).then(function(){
     bao('Đã chép tin. Trong Zalo bấm giữ ô chat → Dán');
     daGui();
-    setTimeout(function(){ location.href='https://zalo.me/'+String(x.c.sdt||x.d.cuaHang[0].sdt||HOTLINE_HO_TRO).replace(/\D/g,''); },700);
+    zaloMo(x.c.sdt||x.d.cuaHang[0].sdt||HOTLINE_HO_TRO);
   });
 }
 $('mo-zalo').onclick=moZalo;

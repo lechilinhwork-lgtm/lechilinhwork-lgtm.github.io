@@ -946,7 +946,7 @@ label.ai-nut{display:flex;align-items:center;justify-content:center;gap:8px;widt
 </div>
 <div class="toast" id="toast"></div>
 
-<script src="dai-ly.js"></script>
+<script src="dai-ly.js"></script><script src="zalo.js"></script>
 <script src="mau-dai-ly.js"></script>
 <script src="ct-thang.js"></script>
 <script src="trang-thai.js"></script>
@@ -1173,7 +1173,7 @@ function zaloDaiLy(mau, them, d, ch, coMau){
   ghiNhan(d, ch, mau?'Hỏi mẫu':them?'Thầu thợ':'Nhắn đại lý', mau||(typeof LUU!=='undefined'?LUU.filter(function(id){return THEO_MA[id];}).slice(0,8).map(tenKemCT).join('; '):''));
   chepTin(dong.join(String.fromCharCode(10))).then(function(){
     baoNhanh('Đã chép tin (mã '+ma+') cho '+d.ten+'. Trong Zalo bấm giữ ô chat → Dán → Gửi');
-    setTimeout(function(){ location.href='https://zalo.me/'+sdt; },900);
+    zaloMo(sdt);
   });
 }
 // ===== KHÁCH QUÉT QR CÔNG TRÌNH (?ct=<mã>) =====

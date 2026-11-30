@@ -3,7 +3,7 @@
 <title>Công trình gửi cửa hàng</title><meta property="og:title" content="Công trình gửi cửa hàng · Đồng Tâm"><meta name="theme-color" content="#1F2937"><link rel="icon" href="logo-dongtam.png"><link rel="stylesheet" href="viec.css"><link rel="stylesheet" href="viec-to.css"></head><body>
 <header><div class="w"><h1 id="td">Công trình gửi cửa hàng</h1><p id="ph">Dạ, mình chỉ cần bấm nút, không cần tài khoản</p></div></header>
 <main class="w"><section id="nd" aria-live="polite"><div class="the trong">Đang tải…</div></section></main><div class="toast" id="toast" role="status"></div>
-<script src="dai-ly.js"></script><script src="tin-ct.js"></script><script src="goi-y.js"></script>
+<script src="dai-ly.js"></script><script src="zalo.js"></script><script src="tin-ct.js"></script><script src="goi-y.js"></script>
 <script>
 (function(){
 'use strict';
@@ -70,7 +70,7 @@ function ve(){
     var nut=this,d=timDaiLy(x.dl),ch=chIdx();nut.classList.add('an');
     GoiY.mo({el:$('gy'),d:d,chIdx:ch,can:x.can,bao:bao,nut:s?'Gửi qua Zalo khách':'Chép tin gửi khách',loi:function(){nut.classList.remove('an');},
       tin:function(ds,p){return 'Chào '+(x.ten||'anh/chị')+', cửa hàng '+x.dlTen+' gửi nhà mình vài mẫu '+(p.id==='ngoi'?'ngói':'gạch cho '+p.ten.toLowerCase().replace('wc','WC'))+' xem thử ạ:\n'+ds.map(function(m){return '• '+m.t+(m.kc?' '+m.kc:'')+', giá niêm yết '+GoiY.gia(m)+'\n  '+CT_TRANG+'?sp='+m.s+'&ct='+x.id+'&dl='+x.dl+'.'+ch;}).join('\n')+'\nMẫu thật xem tại '+(x.ch||'cửa hàng')+'. Cần báo giá theo diện tích, nhà mình nhắn lại giúp cửa hàng nha.';},
-      gui:function(tin){ctChep(tin);if(s){hoi=true;bao('Đã chép. Trong Zalo giữ ô chat → Dán → Gửi');setTimeout(function(){location.href='https://zalo.me/'+s;},800);}else bao('Đã chép tin, mình dán vào Zalo của khách');}});
+      gui:function(tin){ctChep(tin);if(s){hoi=true;bao('Đã chép. Trong Zalo giữ ô chat → Dán → Gửi');zaloMo(s);}else bao('Đã chép tin, mình dán vào Zalo của khách');}});
   };
   if($('chua-gap')) $('chua-gap').onclick=function(){hoi=false;ve();};
   each('[data-b]',function(e){e.onclick=function(){gui({viec:'buoc',b:+e.dataset.b});};});
