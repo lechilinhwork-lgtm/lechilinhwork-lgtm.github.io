@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <title>Hồ sơ công trình · Đồng Tâm</title>
 <meta property="og:type" content="website">
-<meta property="og:image" content="https://lechilinhwork-lgtm.github.io/anh/catania-be.jpg">
+<meta property="og:image" content="https://gachngoikeodongtam.com/anh/catania-be.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta property="og:title" content="Hồ sơ công trình · Gạch, ngói, keo Đồng Tâm">
 <meta property="og:description" content="Tiến độ thi công, hình ảnh công trình và đại lý Đồng Tâm phụ trách.">
@@ -231,7 +231,6 @@ function ve(r){
       if(k===0){ h+='<button class="anh-dau" data-i="'+TAT_CA.length+'" style="margin-top:8px;background-image:url(\''+anh(l.anh[0],1000)+'\')"></button>'; TAT_CA.push(l.anh[0]); }
       var con=k===0?l.anh.slice(1):l.anh;
       if(con.length) h+='<div class="luoi">'+con.map(function(a){ TAT_CA.push(a); return '<button data-i="'+(TAT_CA.length-1)+'" style="background-image:url(\''+anh(a,400)+'\')"></button>'; }).join('')+'</div>';
-      if(l.ghiChu) h+='<p>'+esc(l.ghiChu)+'</p>';
       h+='</div>';
     });
     h+='</section>';
@@ -262,35 +261,8 @@ function ve(r){
     });
     nd.insertBefore(R, nd.firstChild); nd.insertBefore(L, nd.firstChild);
   })();
-  if(d) taiDsDaiLy(r, d);
   $('thanh').classList.remove('an');
   Array.prototype.forEach.call(document.querySelectorAll('[data-i]'),function(b){ b.onclick=function(){ moAnh(+b.dataset.i); }; });
-}
-
-// Danh sách các công trình anh Linh đã giao cho cùng đại lý này (bấm vào link hồ sơ là thấy)
-function taiDsDaiLy(r, d){
-  if(!CT_API) return;
-  var cb='_ds'+Date.now(), sc=document.createElement('script'), xong=false, dlq=(new URLSearchParams(location.search)).get('dl')||'';
-  function ra(x){
-    if(xong) return; xong=true; try{ delete window[cb]; sc.remove(); }catch(e){}
-    if(!x||!x.ok||!x.ds||x.ds.length<2) return;      // chỉ có 1 công trình thì khỏi hiện
-    var nd=$('nd'), cu=$('ds-dl'); if(cu) cu.remove();
-    var el=document.createElement('details'); el.className='the s-ds'; el.id='ds-dl'; el.open=true;
-    el.innerHTML='<summary><span>📋 Công trình đã giao cho <b>'+esc(d.ten)+'</b></span><i>'+x.ds.length+'</i></summary>'
-      +'<div class="ds-ds">'+x.ds.map(function(c){
-        var nay=c.id===r.id;
-        var mp=(c.lat&&c.lng)?'<a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+c.lat+','+c.lng+'">Bản đồ</a>':'';
-        return '<div class="ds-o'+(nay?' nay':'')+'"><div class="ds-t"><b>'+esc(c.id)+'</b>'+(nay?'<em>Đang xem</em>':'')
-          +'<small>'+ngay(c.capNhat)+(c.gd?' · '+esc(c.gd):'')+(c.can?' · '+esc(c.can):'')+(c.anh?' · '+c.anh+' ảnh':'')+'</small></div>'
-          +'<div class="ds-n">'+mp+(nay?'':'<a class="ds-xem" href="ct.html?id='+encodeURIComponent(c.id)+(dlq?'&dl='+encodeURIComponent(dlq):'')+'">Xem</a>')+'</div></div>';
-      }).join('')+'</div>';
-    nd.insertBefore(el, nd.firstChild);
-  }
-  window[cb]=ra;
-  sc.onerror=function(){ if(window.fetch) fetch(CT_API+'?action=dsdl&id='+encodeURIComponent(r.id),{redirect:'follow'}).then(function(x){return x.json();}).then(ra).catch(function(){}); };
-  setTimeout(function(){ if(!xong&&window.fetch) fetch(CT_API+'?action=dsdl&id='+encodeURIComponent(r.id),{redirect:'follow'}).then(function(x){return x.json();}).then(ra).catch(function(){}); },6000);
-  sc.src=CT_API+'?action=dsdl&id='+encodeURIComponent(r.id)+'&callback='+cb;
-  document.head.appendChild(sc);
 }
 
 // Xem ảnh to
