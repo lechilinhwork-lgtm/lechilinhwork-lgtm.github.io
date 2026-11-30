@@ -40,7 +40,7 @@ async function goi(duong, data) {
   return j;
 }
 function cauHinh() {
-  const id = process.env.FB_PAGE_ID, tok = process.env.FB_PAGE_TOKEN;
+  const { bien } = require('./ma-fanpage'), id = bien('FB_PAGE_ID'), tok = bien('FB_PAGE_TOKEN');
   if (!id || !tok) { console.log('Chưa có cấu hình. Đặt FB_PAGE_ID và FB_PAGE_TOKEN trong môi trường (xem đầu file).'); process.exit(1); }
   return { id, tok };
 }
