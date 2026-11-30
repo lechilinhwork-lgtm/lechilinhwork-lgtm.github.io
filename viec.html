@@ -45,7 +45,9 @@ function ve(){
   }
   h+='</div>';
   h+='<div class="the"><h3>Khách hàng</h3>'+(x.ten?'<p style="font-size:18px;font-weight:700">'+esc(x.ten)+'</p>':'')+(s?'<p style="font-size:20px;font-weight:700;letter-spacing:.5px">'+soDep(s)+'</p>':'<p class="p">Chưa có số của khách. Mình ghé công trình, hoặc nhắn em Linh hỏi thêm ạ.</p>')+(x.goi?'<p class="p">Đã gọi '+x.goi+' lần chưa gặp'+(b===1&&x.goiLai>Date.now()?', em nhắc lại lúc '+ctGio(x.goiLai):'')+'.</p>':'');
-  if(s) h+='<div class="hang"><a class="b t" data-lh href="tel:'+s+'">Gọi khách</a><a class="b zl" id="zalo-kh" href="https://zalo.me/'+s+'" target="_blank" rel="noopener noreferrer">Zalo khách</a></div><p class="p" style="margin-top:8px">Bấm "Zalo khách" là lời chào đã chép sẵn: giữ ô chat, bấm Dán, rồi Gửi.</p><div class="hang"><a class="b" href="'+sms(s)+'">Nhắn tin SMS</a><button class="b" id="chep-so">Chép số</button><button class="b" id="xem-tin">Xem lời chào</button></div>';
+  if(s&&x.zalo===1) h+='<p><span class="n xanh">Có Zalo</span></p>';
+  if(s&&x.zalo===0) h+='<p class="p">Chưa tìm thấy số này trên Zalo. Mình gọi hoặc nhắn tin thường giúp em, hoặc xem lại số.</p><div class="hang"><a class="b t" data-lh href="tel:'+s+'">Gọi khách</a><a class="b t" href="'+sms(s)+'">Nhắn tin SMS</a></div><div class="hang"><button class="b" id="chep-so">Chép số</button><button class="b" id="xem-tin">Xem lời chào</button><a class="b" id="zalo-kh" href="https://zalo.me/'+s+'" target="_blank" rel="noopener noreferrer">Vẫn thử Zalo</a></div>';
+  else if(s) h+='<div class="hang"><a class="b t" data-lh href="tel:'+s+'">Gọi khách</a><a class="b zl" id="zalo-kh" href="https://zalo.me/'+s+'" target="_blank" rel="noopener noreferrer">Zalo khách</a></div><p class="p" style="margin-top:8px">Bấm "Zalo khách" là lời chào đã chép sẵn: giữ ô chat, bấm Dán, rồi Gửi.</p><div class="hang"><a class="b" href="'+sms(s)+'">Nhắn tin SMS</a><button class="b" id="chep-so">Chép số</button><button class="b" id="xem-tin">Xem lời chào</button></div>';
   else h+='<div class="hang"><button class="b" id="xem-tin">Xem lời chào soạn sẵn</button></div>';
   if(x.bv>=2&&!xong) h+='<div class="hang">'+(s&&b>=1&&b<=3&&!(x.goiLai>Date.now())?'<button class="b" data-kma>Khách không nghe máy</button>':'')+'<button class="b" id="mo-sua">'+(s?'Sửa tên, số khách':'Thêm số khách')+'</button></div><div class="lo an" id="sua"><label class="p" for="k-ten">Tên khách</label><input id="k-ten" maxlength="60" value="'+esc(x.ten)+'"><label class="p" for="k-sdt">Số điện thoại</label><input id="k-sdt" inputmode="tel" value="'+esc(s)+'"><div class="hang"><button class="b t" id="luu-kh">Lưu</button></div></div>';
   h+='<div class="an" id="tin-kh"><pre>'+esc(tinKhach())+'</pre><div class="hang"><button class="b" id="chep-tin">Chép lời chào</button></div></div></div>';
@@ -71,9 +73,9 @@ function ve(){
   if($('luu-kh')) $('luu-kh').onclick=function(){var v=$('k-sdt').value.trim();if(v&&!soKhach(v)){bao('Số điện thoại chưa đúng, nhờ mình xem lại');return;}if(!v&&!$('k-ten').value.trim()){bao('Nhờ mình nhập tên hoặc số');return;}gui({viec:'khach',ten:$('k-ten').value.trim(),sdt:soKhach(v)});};
   if($('mo-gy')) $('mo-gy').onclick=function(){
     var nut=this,d=timDaiLy(x.dl),ch=chIdx();nut.classList.add('an');
-    GoiY.mo({el:$('gy'),d:d,chIdx:ch,can:x.can,bao:bao,nut:s?'Gửi qua Zalo khách':'Chép tin gửi khách',loi:function(){nut.classList.remove('an');},
+    GoiY.mo({el:$('gy'),d:d,chIdx:ch,can:x.can,bao:bao,nut:s&&x.zalo===0?'Nhắn SMS cho khách':s?'Gửi qua Zalo khách':'Chép tin gửi khách',loi:function(){nut.classList.remove('an');},
       tin:function(ds,p){return 'Chào '+(x.ten||'anh/chị')+', cửa hàng '+x.dlTen+' gửi nhà mình vài mẫu '+(p.id==='ngoi'?'ngói':'gạch cho '+p.ten.toLowerCase().replace('wc','WC'))+' xem thử ạ:\n'+ds.map(function(m){return '• '+m.t+(m.kc?' '+m.kc:'')+', giá niêm yết '+GoiY.gia(m)+'\n  '+CT_TRANG+'?sp='+m.s+'&ct='+x.id+'&dl='+x.dl+'.'+ch;}).join('\n')+'\nMẫu thật xem tại '+(x.ch||'cửa hàng')+'. Cần báo giá theo diện tích, nhà mình nhắn lại giúp cửa hàng nha.';},
-      gui:function(tin){ctChep(tin);if(s){hoi=true;qZalo=true;bao('Đã chép. Trong Zalo giữ ô chat → Dán → Gửi');zaloMo(s);}else bao('Đã chép tin, mình dán vào Zalo của khách');}});
+      gui:function(tin){ctChep(tin);if(s&&x.zalo===0){location.href=sms(s,tin);}else if(s){hoi=true;qZalo=true;bao('Đã chép. Trong Zalo giữ ô chat → Dán → Gửi');zaloMo(s);}else bao('Đã chép tin, mình dán vào Zalo của khách');}});
   };
   if($('chua-gap')) $('chua-gap').onclick=function(){hoi=false;ve();};
   each('[data-b]',function(e){e.onclick=function(){gui({viec:'buoc',b:+e.dataset.b});};});
@@ -83,7 +85,7 @@ function ve(){
   if($('luu-rot')) $('luu-rot').onclick=function(){gui({viec:'rot',ly:$('ly').value});};
 }
 function soKhach(v){var n=String(v||'').replace(/\D/g,'');if(/^84\d{9}$/.test(n))n='0'+n.slice(2);if(/^[1-9]\d{8}$/.test(n))n='0'+n;return /^0\d{9,10}$/.test(n)?n:'';}
-function sms(n){var b=encodeURIComponent(tinKhach());return 'sms:'+n+(/iPhone|iPad|iPod/i.test(navigator.userAgent)?'&':'?')+'body='+b;}
+function sms(n,t){var b=encodeURIComponent(t||tinKhach());return 'sms:'+n+(/iPhone|iPad|iPod/i.test(navigator.userAgent)?'&':'?')+'body='+b;}
 function soDep(n){return n.length===10?n.slice(0,4)+' '+n.slice(4,7)+' '+n.slice(7):n;}
 // Lời chào đại lý gửi khách: kèm trang chọn gạch, mọi nút liên hệ trong đó dẫn về chính cửa hàng này
 function chIdx(){var d=timDaiLy(X.dl),ch=0;if(d)d.cuaHang.forEach(function(c,n){if(c.diaChi===X.ch)ch=n;});return ch;}
