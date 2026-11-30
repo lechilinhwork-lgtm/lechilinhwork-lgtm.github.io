@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<title>Công trình của cửa hàng</title><meta property="og:title" content="Công trình của cửa hàng · Đồng Tâm"><meta name="theme-color" content="#1F2937"><meta name="apple-mobile-web-app-title" content="Công trình"><link rel="icon" href="logo-dongtam.png"><link rel="apple-touch-icon" href="logo-dongtam.png"><link rel="stylesheet" href="viec.css"><link rel="stylesheet" href="viec-to.css"></head><body>
+<header><div class="w"><h1 id="td">Công trình của cửa hàng</h1><p id="ph">Dạ, mình bấm vào từng công trình để xem và cập nhật</p></div></header>
+<main class="w"><section id="nd" aria-live="polite"><div class="the trong">Đang tải…</div></section></main>
+<script src="dai-ly.js"></script><script src="tin-ct.js"></script>
+<script>
+(function(){
+'use strict';
+var BUOC=['Mới gửi','Đã nhận','Đã liên hệ','Đã báo giá','Khách chốt'],nd=document.getElementById('nd'),co=false;
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function viec(x){return x.tt===0?'Nhờ mình xem và nhận giúp em':x.tt===1?(x.goi?'Gọi lại khách (đã gọi '+x.goi+' lần)':'Liên hệ khách'):x.tt===2?'Báo giá cho khách':'Hỏi khách trả lời sao rồi';}
+function loi(t){nd.innerHTML='<div class="the trong">'+esc(t)+'<div class="hang"><button class="b t" id="lai">Thử lại</button></div></div>';document.getElementById('lai').onclick=tai;}
+function o(x){return '<a class="the ct" href="viec.html#'+esc(x.id)+'.'+esc(x.k)+'"><div class="dau"><h3>'+esc(x.ten||x.gd||x.id)+'</h3><span class="n xam">'+BUOC[x.tt]+'</span></div><small>'+esc([x.ten?x.gd:'',x.can?'cần '+x.can:'',x.id].filter(Boolean).join(' · '))+'</small><div class="buoc">'+BUOC.map(function(_,i){return '<i class="'+(i<=x.tt?'q':'')+'"></i>';}).join('')+'</div><b>'+viec(x)+' ›</b></a>';}
+function tai(){
+  var h=location.hash.slice(1).split('.'); if(!h[0]||!h[1]){nd.innerHTML='<div class="the trong">Link chưa đúng. Nhờ mình mở lại link trong tin Zalo giúp em.</div>';return;}
+  ctDoc({action:'cuahang',dl:h[0],k:h[1]},function(r){
+    if(!r||!r.ok||!r.mo){ if(!co) loi(r&&!r.ok?r.loi:'Trang đang được cập nhật, nhờ mình mở lại sau ít phút.'); return; }
+    co=true; document.getElementById('td').textContent='Công trình của '+r.ten;
+    var moc=Date.now()+24*3600e3,nay=r.mo.filter(function(x){return x.v.han<moc;}),sau=r.mo.filter(function(x){return x.v.han>=moc;}),chot=r.xong.filter(function(x){return x.tt===4;}).length;
+    nd.innerHTML=(nay.length?'<h2>Nhờ mình xem hôm nay <span>'+nay.length+' công trình</span></h2>'+nay.map(o).join(''):'<div class="the trong">Dạ hôm nay chưa có gì gấp ạ.</div>')
+      +(sau.length?'<h2>Đang theo dõi <span>'+sau.length+' công trình</span></h2>'+sau.map(o).join(''):'')
+      +(r.xong.length?'<h2>30 ngày qua <span>khách chốt '+chot+'</span></h2><div class="the">'+r.xong.map(function(x){return '<div class="o"><span><b>'+esc(x.ten||x.id)+'</b><br><small>'+esc(x.tt===4?(x.m2?'Khoảng '+x.m2+' m²':'Đã chốt'):x.ly)+'</small></span><span class="n '+(x.tt===4?'xanh':'xam')+'">'+(x.tt===4?'Khách chốt':'Chưa mua')+'</span></div>';}).join('')+'</div>':'')
+      +'<div class="the"><h3>Mở nhanh lần sau</h3><p class="p">Bấm dấu ba chấm (hoặc nút Chia sẻ trên iPhone) của trình duyệt, chọn "Thêm vào màn hình chính".</p></div>'
+      +'<div class="the"><h3>Cần em hỗ trợ?</h3><div class="hang"><a class="b zl" target="_blank" rel="noopener noreferrer" href="https://zalo.me/'+ZALO_TU_VAN+'">Zalo em Linh</a><a class="b" href="tel:'+ZALO_TU_VAN+'">Gọi em Linh</a></div></div>'
+      +'<p class="p" style="text-align:center">Link này dành riêng cho cửa hàng, nhờ mình đừng chuyển cho khách ạ.</p>';
+  });
+}
+window.addEventListener('hashchange',function(){co=false;tai();});
+window.addEventListener('pageshow',function(e){if(e.persisted)tai();});
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&co)tai();});
+tai();
+})();
+</script></body></html>

@@ -1,0 +1,9 @@
+/* Cỡ chữ lớn cho trang đại lý */
+body{font-size:17px}.the h3{font-size:19px}.the small,.p{font-size:15.5px}.n{font-size:14px}.b{font-size:16.5px;min-height:52px}.b.to{font-size:19px;min-height:60px}header p{font-size:15px}h2 span{font-size:15px}
+.b.zl{background:#0068FF;border-color:#0068FF;color:#fff}.hoi{border:2px solid var(--do)}
+a.ct{display:block;text-decoration:none}a.ct b{display:block;margin-top:8px;color:#B3121A}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.chip{min-height:44px;border:1.5px solid var(--vien);border-radius:999px;background:#fff;padding:0 14px;font-weight:700;font-size:15px}.chip.on{background:var(--than);border-color:var(--than);color:#fff}
+.mau{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:10px}.mau .m{border:2px solid var(--vien);border-radius:12px;background:#fff;padding:6px;text-align:left;display:flex;flex-direction:column}.mau .m.on{border-color:#0068FF;box-shadow:0 0 0 1px #0068FF}
+.mau .h{display:block;aspect-ratio:1;border-radius:8px;background:#E5E7EB center/cover no-repeat;position:relative}.mau .h i{position:absolute;left:6px;top:6px;background:var(--xanh);color:#fff;font-style:normal;font-size:12.5px;font-weight:700;border-radius:999px;padding:2px 9px}.mau .m.on .h::after{content:"✓";position:absolute;right:6px;top:6px;width:28px;height:28px;border-radius:50%;background:#0068FF;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center}
+.mau b{font-size:15.5px;margin-top:6px}.mau small{font-size:14px!important}
+@media (min-width:720px){.mau{grid-template-columns:repeat(4,1fr)}}

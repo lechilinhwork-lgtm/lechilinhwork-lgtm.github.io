@@ -409,4 +409,13 @@ fs.writeFileSync(path.join(R, 'robots.txt'), 'User-agent: *\nAllow: /\nDisallow:
   const thuc = {}; fs.readdirSync(path.join(R, 'anh', 'sp')).forEach(f => { const m = f.match(/^(\d+)-(\d+)\.webp$/); if (m) thuc[m[1]] = Math.max(thuc[m[1]] || 0, +m[2]); });
   fs.writeFileSync(path.join(R, 'anh-data.js'), '// Tạo tự động bởi tools/build-seo.js: ảnh thẻ sản phẩm và số ảnh thực tế (anh/sp/<mã>-n.webp)\nwindow.ANH_THE=' + JSON.stringify(the) + ';\nwindow.ANH_THUC=' + JSON.stringify(thuc) + ';\n');
 })();
+// mẫu gợi ý cho đại lý gửi khách (goi-y.js): chỉ mẫu đang kinh doanh, giá lẻ niêm yết
+(function () {
+  const ds = spKD.filter(s => !s.xa && IMG[s.r.sap] && !/LO[ẠA]I\s*2/i.test(s.r.ma)).map(s => ({ s: String(s.r.sap), t: s.ten, kc: s.w + 'x' + s.h, g: s.r.le, x: /porcelain/i.test(s.r.cat || '') ? 'p' : 'c', cn: s.t.congNang || '', men: s.t.men || '', a: s.the[0] || s.thuc[0] || s.faces[0] || '' }));
+  const co = {}; ((G.ngoiKeoKinh || {}).ngoi.data || []).forEach(r => {
+    const m = String(r.ten || '').match(/^Ngói lợp\s+(TITAN|ALPHA)\s?0*(\d{1,3})/i); if (!m) return; const code = m[1].toUpperCase() + ('00' + m[2]).slice(-3), le = typeof r.le === 'number' ? r.le : parseFloat(String(r.le || 0).replace(/\./g, '')); if (!le || co[code]) return; co[code] = 1;
+    const a = THE.ngoi && THE.ngoi['ngoi-' + m[1].toLowerCase() + '-' + code.slice(-3)]; ds.push({ s: String(r.ma).trim(), t: 'Ngói ' + m[1].toUpperCase() + ' ' + code.slice(-3), kc: '', g: le, x: '', cn: 'NGOI', men: '', a: a && fs.existsSync(path.join(R, a)) ? a : '' });
+  });
+  fs.writeFileSync(path.join(R, 'goi-y-mau.js'), '// Tạo tự động bởi tools/build-seo.js ngày giá ' + NGAY + '\nvar GOI_Y_MAU=' + JSON.stringify(ds) + ';\n');
+})();
 console.log('san pham:', sp.length, '(dang kinh doanh', spKD.length, ', uu tien', spKD.filter(x => x.kho.uuTien).length, ') trang trong sitemap:', urls.length, 'site:', SITE);

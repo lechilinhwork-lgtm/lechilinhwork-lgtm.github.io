@@ -36,20 +36,21 @@ function ve(){
   function o(x){
     var v=x.v,t=v.han<now,m=t?'do':v.han-now<12*H?'vang':'xam',k=km(x);
     return '<div class="the"><div class="dau"><h3>'+esc(x.dlTen||'Chưa giao')+'</h3><span class="n '+m+'">'+(t?'Trễ ':'Còn ')+khoang(v.han-now)+'</span></div><small>'+esc([x.id,x.gd,x.can?'cần '+x.can:'',k!=null?'cách '+ctSoKm(k):'','gửi '+ctGio(x.giao)].filter(Boolean).join(' · '))+'</small>'
-     +'<div class="buoc" role="img" aria-label="'+esc(D.buoc[x.tt])+'">'+D.buoc.map(function(_,i){return '<i class="'+(i<=x.tt?'q':'')+'"></i>';}).join('')+'</div><small>'+esc(D.buoc[x.tt])+(x.tt===0&&!x.gui?' · chưa gửi Zalo':'')+(x.nhac?' · đã nhắc '+x.nhac+' lần':'')+'</small>'
+     +'<div class="buoc" role="img" aria-label="'+esc(D.buoc[x.tt])+'">'+D.buoc.map(function(_,i){return '<i class="'+(i<=x.tt?'q':'')+'"></i>';}).join('')+'</div><small>'+esc(D.buoc[x.tt])+(x.goi?' · đã gọi '+x.goi+' lần chưa gặp':'')+(x.tt===0&&!x.gui?' · chưa gửi Zalo':'')+(x.nhac?' · đã nhắc '+x.nhac+' lần':'')+'</small>'
      +'<div class="viec '+m+'"><b>Việc kế tiếp:</b> '+esc(v.t.replace('xác nhận nhận việc','nhận công trình'))+(v.de?'<span class="de">'+esc(v.de)+'</span>':'')+'</div>'
      +'<div class="hang">'+(x.tt===0&&!x.gui?'<button class="b c" data-gui="'+esc(x.id)+'">Gửi Zalo công trình</button>':'<button class="b '+(v.ai==='dl'?'c':'')+'" data-nhac="'+esc(x.id)+'">Nhắc Zalo</button>')+(v.ai==='anh'?'<button class="b c" data-ghe="'+esc(x.id)+'">Đã ghé lại</button>':'')
      +'<button class="b" data-chuyen="'+esc(x.id)+'">Chuyển đại lý</button>'+(x.lat?'<a class="b" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/dir/?api=1&destination='+x.lat+','+x.lng+'">Chỉ đường</a>':'')+'</div><div class="lo an" id="ch-'+esc(x.id)+'"></div></div>';
   }
   $('ds').innerHTML=(tre.length?'<h2>Làm ngay <span>quá hạn</span></h2><div class="luoi">'+tre.map(o).join('')+'</div>':'')+(con.length?'<h2>Trong hạn <span>gấp nhất trước</span></h2><div class="luoi">'+con.map(o).join('')+'</div>':'')+(!mo.length?'<div class="the trong" style="margin-top:12px">Không còn việc nào. Chào công trình mới thôi.</div>':'')
    +(xong.length?'<h2>Đã xong <span>30 ngày</span></h2><div class="the">'+xong.map(function(x){return '<div class="o"><span><b>'+esc(x.id)+'</b> · '+esc(x.dlTen)+'<br><small>'+esc(x.tt===4?(x.m2?'Khoảng '+x.m2+' m²':'Chốt đơn'):x.ly)+'</small></span>'+(x.tt===-1?'<button class="b" style="flex:0 0 auto" data-molai="'+esc(x.id)+'">Mở lại</button>':'<span class="n xanh">Chốt</span>')+'</div>';}).join('')+'</div>':'');
+  veKQ();
+  each('#kq [data-ch]',function(e){e.onclick=function(){var d=timDaiLy(e.dataset.ch);ctChep('Dạ, em Linh Đồng Tâm gửi mình trang công trình của cửa hàng, mở lúc nào cũng xem được ạ:\n'+CT_TRANG+'cua-hang.html#'+e.dataset.ch+'.'+e.dataset.k+'\nMình lưu ra màn hình điện thoại cho tiện nha. Em cảm ơn nhiều ạ.');bao('Đã chép tin. Trong Zalo bấm giữ ô chat → Dán → Gửi');var z=d&&String(d.cuaHang[0].sdt||'').replace(/\D/g,'');if(z)setTimeout(function(){location.href='https://zalo.me/'+z;},800);};});
   function t(id){return D.ds.filter(function(x){return x.id===id;})[0];}
   each('[data-nhac]',function(e){e.onclick=function(){zalo(t(e.dataset.nhac),'nhac',e);};});
   each('[data-gui]',function(e){e.onclick=function(){zalo(t(e.dataset.gui),'gui',e);};});
   each('[data-ghe]',function(e){e.onclick=function(){lam(t(e.dataset.ghe),{viec:'ghe'},'Đã ghi nhận, hẹn lần sau theo giai đoạn',e);};});
   each('[data-molai]',function(e){e.onclick=function(){lam(t(e.dataset.molai),{viec:'molai'},'Đã mở lại, tính hạn từ đầu',e);};});
   each('[data-chuyen]',function(e){e.onclick=function(){moChuyen(t(e.dataset.chuyen));};});
-  veKQ();
 }
 function zalo(x,viec,nut){
   var d=timDaiLy(x.dl); if(!d){bao('Công trình chưa có đại lý');return;}
@@ -73,7 +74,7 @@ function moChuyen(x){
 function veKQ(){
   var q=D.kq,m=D.mucTieu,L=[['Công trình mới 7 ngày qua',q.moiTuan,m.moiTuan,''],['Đại lý nhận đúng hạn',q.nhan,m.nhan,'%'],['Liên hệ khách trong 48 giờ',q.lienHe,m.lienHe,'%'],['Chốt đơn trong 30 ngày',q.chot,m.chot,'%']];
   $('kq').innerHTML='<h2 style="margin-top:0">Mục tiêu <span>30 ngày, '+q.tong+' công trình</span></h2><div class="the">'+L.map(function(k){var co=k[1]!=null,tl=co?Math.min(100,k[1]/k[2]*100):0;return '<div style="margin:8px 0"><div class="dau"><span>'+k[0]+'</span><b>'+(co?k[1]+k[3]:'chưa có')+' / '+k[2]+k[3]+'</b></div><div class="thanh"><i class="'+(tl>=100?'dat':'')+'" style="width:'+tl+'%"></i></div></div>';}).join('')+'<small>Chốt '+q.soChot+' công trình'+(q.m2?', khoảng '+q.m2+' m²':'')+'</small></div>'
-   +'<h2>Theo đại lý</h2><div class="the">'+(q.dl.length?'<table><tr><th>Đại lý</th><th>Gửi</th><th>Nhận</th><th>Liên hệ</th><th>Chốt</th></tr>'+q.dl.map(function(x){return '<tr><td>'+esc(x.ten)+'</td><td>'+x.giao+'</td><td>'+x.nhan+'</td><td>'+x.lh+'</td><td>'+x.chot+'</td></tr>';}).join('')+'</table>':'<div class="trong">Chưa có dữ liệu.</div>')+'</div>'
+   +'<h2>Theo đại lý</h2><div class="the">'+(q.dl.length?'<table><tr><th>Đại lý</th><th>Gửi</th><th>Nhận</th><th>Liên hệ</th><th>Chốt</th></tr>'+q.dl.map(function(x){return '<tr><td>'+esc(x.ten)+(x.k?'<br><button class="nho" data-ch="'+esc(x.ma)+'" data-k="'+esc(x.k)+'">Gửi trang cửa hàng</button>':'')+'</td><td>'+x.giao+'</td><td>'+x.nhan+'</td><td>'+x.lh+'</td><td>'+x.chot+'</td></tr>';}).join('')+'</table>':'<div class="trong">Chưa có dữ liệu.</div>')+'</div>'
    +'<h2>Hạn theo giai đoạn</h2><div class="the"><table><tr><th>Giai đoạn</th><th>Nhận</th><th>Liên hệ</th><th>Ghé lại</th></tr>'+Object.keys(D.luat).map(function(k){var l=D.luat[k];return '<tr><td>'+esc(k||'Chưa rõ')+'</td><td>'+l[0]+' giờ</td><td>'+(l[1]<48?l[1]+' giờ':l[1]/24+' ngày')+'</td><td>'+l[2]+' ngày</td></tr>';}).join('')+'</table><small>Hạn rơi ngoài 8–18 giờ thì dời sang 10 giờ sáng.</small></div>';
 }
 each('.tab button',function(b){b.onclick=function(){each('.tab button',function(x){x.classList.toggle('on',x===b);});['viec','kq'].forEach(function(i){$(i).classList.toggle('an',i!==b.dataset.t);});window.scrollTo(0,0);};});

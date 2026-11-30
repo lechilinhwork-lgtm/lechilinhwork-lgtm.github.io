@@ -25,3 +25,4 @@ table{width:100%;border-collapse:collapse;font-size:13.5px}th{font-size:12px;col
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#111;color:#fff;border-radius:18px;padding:9px 16px;font-size:13.5px;font-weight:600;opacity:0;transition:.2s;pointer-events:none;width:max-content;max-width:92vw;z-index:50;text-align:center}.toast.on{opacity:1}
 :focus-visible{outline:2px solid var(--do);outline-offset:2px}
 @media (min-width:900px){.w{max-width:1000px}#ds .luoi{display:grid;grid-template-columns:1fr 1fr;gap:12px}#ds .the{margin:0}.so div{padding:14px 4px}}
+.nho{border:1px solid var(--vien);background:#fff;border-radius:8px;min-height:36px;padding:0 10px;font-size:13px;font-weight:600;margin-top:4px}
