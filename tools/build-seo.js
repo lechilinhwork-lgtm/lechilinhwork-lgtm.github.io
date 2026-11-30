@@ -409,12 +409,15 @@ fs.writeFileSync(path.join(R, 'robots.txt'), 'User-agent: *\nAllow: /\nDisallow:
   const thuc = {}; fs.readdirSync(path.join(R, 'anh', 'sp')).forEach(f => { const m = f.match(/^(\d+)-(\d+)\.webp$/); if (m) thuc[m[1]] = Math.max(thuc[m[1]] || 0, +m[2]); });
   fs.writeFileSync(path.join(R, 'anh-data.js'), '// Tạo tự động bởi tools/build-seo.js: ảnh thẻ sản phẩm và số ảnh thực tế (anh/sp/<mã>-n.webp)\nwindow.ANH_THE=' + JSON.stringify(the) + ';\nwindow.ANH_THUC=' + JSON.stringify(thuc) + ';\n');
 })();
+// Ảnh Face lấy nhầm ảnh phòng (rà 01/12/2026): số mặt đầu tiên được giữ lại
+const MAT_SAI = { 'SNOW 001 80x80': 0, 'SNOW 001 60x120': 0, 'DB 038 100x100': 0, 'DB 038 80x80': 0, 'TL 01 20x20': 0, 'TL 03 20x20': 0, 'GECKO 001 30x30': 1, 'PLATINUM 003 80x80': 1 };
+const matSach = s => { const n = MAT_SAI[s.ten + ' ' + s.w + 'x' + s.h]; return s.faces.slice(0, n === undefined ? 3 : n); };
 // mẫu gợi ý cho đại lý gửi khách (goi-y.js): chỉ mẫu đang kinh doanh, giá lẻ niêm yết
 (function () {
-  const ds = spKD.filter(s => !s.xa && IMG[s.r.sap] && !/LO[ẠA]I\s*2/i.test(s.r.ma)).map(s => ({ s: String(s.r.sap), t: s.ten, kc: s.w + 'x' + s.h, g: s.r.le, x: /porcelain/i.test(s.r.cat || '') ? 'p' : 'c', cn: s.t.congNang || '', men: s.t.men || '', a: s.the[0] || s.thuc[0] || s.faces[0] || '' }));
+  const ds = spKD.filter(s => !s.xa && IMG[s.r.sap] && !/LO[ẠA]I\s*\d/i.test(s.r.ma)).map(s => ({ s: String(s.r.sap), t: s.ten, kc: s.w + 'x' + s.h, g: s.r.le, x: /porcelain/i.test(s.r.cat || '') ? 'p' : 'c', cn: s.t.congNang || '', men: s.t.men || '', a: s.the[0] || s.thuc[0] || s.faces[0] || '', f: matSach(s), p: s.thuc[0] || '', n: [s.kho.moi ? 'Mẫu mới' : '', s.t.tinhNang === 'KHÁNG_KHUẨN' ? 'Men Nano kháng khuẩn' : '', [(MEN[s.t.men] || ''), nhan(s.t.hoaVan).toLowerCase(), s.t.mau ? 'màu ' + nhan(s.t.mau).toLowerCase() : ''].filter(Boolean).join(', ')].filter(Boolean) }));
   const co = {}; ((G.ngoiKeoKinh || {}).ngoi.data || []).forEach(r => {
     const m = String(r.ten || '').match(/^Ngói lợp\s+(TITAN|ALPHA)\s?0*(\d{1,3})/i); if (!m) return; const code = m[1].toUpperCase() + ('00' + m[2]).slice(-3), le = typeof r.le === 'number' ? r.le : parseFloat(String(r.le || 0).replace(/\./g, '')); if (!le || co[code]) return; co[code] = 1;
-    const a = THE.ngoi && THE.ngoi['ngoi-' + m[1].toLowerCase() + '-' + code.slice(-3)]; ds.push({ s: String(r.ma).trim(), t: 'Ngói ' + m[1].toUpperCase() + ' ' + code.slice(-3), kc: '', g: le, x: '', cn: 'NGOI', men: '', a: a && fs.existsSync(path.join(R, a)) ? a : '' });
+    const a = THE.ngoi && THE.ngoi['ngoi-' + m[1].toLowerCase() + '-' + code.slice(-3)]; ds.push({ s: String(r.ma).trim(), t: 'Ngói ' + m[1].toUpperCase() + ' ' + code.slice(-3), kc: '', g: le, x: '', cn: 'NGOI', men: '', a: a && fs.existsSync(path.join(R, a)) ? a : '', f: [], p: fs.existsSync(path.join(R, 'anh/sp/' + String(r.ma).trim() + '-1.webp')) ? 'anh/sp/' + String(r.ma).trim() + '-1.webp' : '', n: [] });
   });
   fs.writeFileSync(path.join(R, 'goi-y-mau.js'), '// Tạo tự động bởi tools/build-seo.js ngày giá ' + NGAY + '\nvar GOI_Y_MAU=' + JSON.stringify(ds) + ';\n');
 })();

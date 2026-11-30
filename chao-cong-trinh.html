@@ -193,6 +193,8 @@ a{color:inherit;text-decoration:none}
       <button class="nut phu" id="gui-cn" style="margin-top:0">↗ Gửi chủ nhà</button>
     </div>
     <p class="goi-y">Chủ nhà quét mã là vào trang chọn gạch gắn đúng công trình, mọi nút liên hệ dẫn về đại lý phụ trách. Ảnh gửi chủ nhà không có tên, SĐT khách.</p>
+    <button class="nut phu" id="mo-gy">Gợi ý mẫu gửi chủ nhà (có hình)</button>
+    <div id="gy"></div>
     <button class="nut phu an" id="xong">✓ Xong, chào công trình tiếp theo</button>
   </section>
 
@@ -224,7 +226,7 @@ a{color:inherit;text-decoration:none}
   <button class="nut luu" id="qr-dong" style="margin-top:12px">Đóng</button>
 </div></div>
 <script src="dai-ly.js"></script><script src="zalo.js"></script>
-<script src="tin-ct.js"></script>
+<script src="tin-ct.js"></script><script src="goi-y.js"></script>
 <script>
 (function(){
 'use strict';
@@ -421,7 +423,7 @@ function veDaiLy(tuChon){
     return '<button data-ma="'+x.d.ma+'" data-ch="'+x.i+'" class="'+(x.d.ma===phieu.dl?'on':'')+'"><span class="chon"></span><span class="t"><b>'+esc(x.d.ten)+'</b><small>'+esc(x.c.diaChi)+'</small></span>'
       +(x.km!=null?'<span class="km">'+soKm(x.km)+'</span>':'')+'</button>';
   }).join('');
-  Array.prototype.forEach.call(el.children,function(b){ b.onclick=function(){ phieu.dl=b.dataset.ma; phieu.ch=+b.dataset.ch; phieu.daLuu=false; $('dl-khac').value=''; veDaiLy(); }; });
+  Array.prototype.forEach.call(el.children,function(b){ b.onclick=function(){ phieu.dl=b.dataset.ma; phieu.ch=+b.dataset.ch; phieu.daLuu=false; dongGoiY(); $('dl-khac').value=''; veDaiLy(); }; });
   veNut();
 }
 $('dl-khac').innerHTML='<option value="">Chọn đại lý khác…</option>'+DAI_LY.map(function(d){ return '<option value="'+d.ma+'">'+esc(d.ten)+' · '+esc((d.cuaHang[0].diaChi.split(',').slice(-2,-1)[0]||'').trim())+'</option>'; }).join('');
@@ -442,7 +444,7 @@ function veNut(){
   $('luu-hs').textContent = phieu.daLuu ? '✓ Đã lưu hồ sơ' : (phieu.gheLai?'☁️ Cập nhật hồ sơ công trình':'☁️ Lưu hồ sơ công trình');
   // Có hồ sơ chung: lưu xong mới gửi (để tin có link hồ sơ). Chưa có: gửi luôn.
   var choGui = coDL && (!canLuu || phieu.daLuu || phieu.luuLoi);
-  $('gui').disabled=!choGui; $('mo-zalo').disabled=!choGui; $('gui-cn').disabled=!choGui; $('qr-cn').disabled=!choGui;
+  $('gui').disabled=!choGui; $('mo-zalo').disabled=!choGui; $('gui-cn').disabled=!choGui; $('qr-cn').disabled=!choGui; $('mo-gy').disabled=!choGui; if(!choGui) dongGoiY();
   $('goi-y-gui').textContent = canLuu && !phieu.daLuu && !phieu.luuLoi ? 'Bấm "Lưu hồ sơ" trước, tin Zalo sẽ có link xem ảnh và tiến độ công trình.' : '"Gửi Zalo kèm ảnh": chọn Zalo rồi chọn đúng đại lý. Nếu điện thoại không hỗ trợ, dùng "Mở Zalo đại lý" rồi dán tin.';
   $('tin').textContent=soanTin()||'Chọn đại lý để soạn tin.';
 }
@@ -556,6 +558,17 @@ $('gui-cn').onclick=function(){
   if(navigator.share){ navigator.share(data).then(function(){ daGuiCN(); }).catch(function(e){ if(e && e.name!=='AbortError') moZaloCN(sdt); }); }
   else moZaloCN(sdt);
 };
+// Gợi ý mẫu có hình cho chủ nhà: dùng chung với trang đại lý, tin và hình đều dẫn về đại lý đã chọn
+function dongGoiY(){ $('gy').innerHTML=''; $('mo-gy').classList.remove('an'); }
+$('mo-gy').onclick=function(){
+  var x=dlChon(); if(!x) return; var sdt=$('k-sdt').value.replace(/\D/g,''), ten=$('k-ten').value.trim(), s=x.c.sdt||x.d.cuaHang[0].sdt, lk=function(sp){ return TRANG_KHACH+'?'+(sp?'sp='+sp+'&':'')+'ct='+phieu.id+'&dl='+phieu.dl+'.'+phieu.ch; };
+  this.classList.add('an');
+  GoiY.mo({el:$('gy'),d:x.d,chIdx:phieu.ch,can:phieu.can.join(', '),bao:bao,chep:chep,nutTin:'Gửi tin có link',
+    hinh:{cuaHang:x.d.ten,diaChi:x.c.diaChi,sdt:s?dinhDangSdt(s):'',link:lk(),khach:ten},
+    tin:function(ds,p){ return 'Chào '+(ten||'anh/chị')+', em gửi nhà mình vài mẫu '+(p.id==='ngoi'?'ngói':'gạch cho '+p.ten.charAt(0).toLowerCase()+p.ten.slice(1))+' xem thử ạ:\n'+ds.map(function(m){ return '• '+m.t+(m.kc?' '+m.kc:'')+', giá niêm yết '+GoiY.gia(m)+'\n  '+lk(m.s); }).join('\n')+'\nMẫu thật xem tại '+x.d.ten+', '+x.c.diaChi+'. Cần báo giá, anh/chị gọi hoặc Zalo cửa hàng '+(s?dinhDangSdt(s):'')+' giúp em nha.'; },
+    guiTin:function(t){ chep(t); daGuiCN(); if(sdt) zaloMo(sdt); else bao('Đã chép tin. Mở Zalo chủ nhà rồi dán'); },
+    moZalo:sdt?function(){ zaloMo(sdt); }:null, daGui:function(){ daGuiCN(); }});
+};
 function moZaloCN(sdt){
   chep(tinChuNha()).then(function(){
     daGuiCN();
@@ -608,6 +621,7 @@ function luuTrenMay(daGuiZalo, daLuuHS, daGuiChuNha){
   ghi(ds); veLichSu();
 }
 function lamMoi(){
+  dongGoiY();
   moi(); $('ghi-chu').value=''; $('k-ten').value=''; $('k-sdt').value=''; $('them-tt').classList.remove('hien');
   $('tt').textContent=''; $('link-hs').classList.remove('hien'); $('xong').classList.add('an');
   veAnh(); veChips(); veDaiLy(true); timGan();

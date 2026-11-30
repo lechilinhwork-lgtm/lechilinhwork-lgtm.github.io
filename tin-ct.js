@@ -38,6 +38,6 @@ function ctTinNhac(x){
   var l=ctLinkViec(x.id,x.k), gd=x.gd?' ('+x.gd.toLowerCase()+')':'';
   if(x.tt===0) return 'Dạ, em Linh Đồng Tâm hỏi thăm công trình '+x.id+gd+' em gửi, mình xem giúp được chưa ạ?\n'+l+'\nNếu cửa hàng đang bận thì mình bấm "Cửa hàng đang bận", em nhờ nơi khác, không sao đâu ạ.';
   if(x.tt===1) return 'Dạ, công trình '+x.id+gd+' mình gặp khách chưa ạ? Cần mẫu hay báo giá gì mình nhắn em hỗ trợ liền.\nCó gì mới mình bấm giúp em ở đây: '+l;
-  if(x.tt===2) return 'Dạ, công trình '+x.id+gd+' mình báo giá cho khách chưa ạ? Khách muốn xem mẫu thật thì mình nhắn em.\nCó gì mới mình bấm giúp em ở đây: '+l;
+  if(x.tt===2) return 'Dạ, công trình '+x.id+gd+' mình báo giá cho khách chưa ạ? Trên trang có sẵn hình mẫu gợi ý, mình bấm gửi khách cho lẹ nha.\nCó gì mới mình bấm giúp em ở đây: '+l;
   return 'Dạ, công trình '+x.id+gd+' khách trả lời sao rồi ạ? Được hay chưa mình bấm giúp em ở đây nha: '+l;
 }
