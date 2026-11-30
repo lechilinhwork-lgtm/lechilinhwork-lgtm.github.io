@@ -25,7 +25,7 @@ function ve(){
   var x=X,b=x.tt,xong=b===4||b===-1,h='';
   $('td').textContent='Công trình '+x.id; $('ph').textContent=x.dlTen;
   var s=soKhach(x.sdt);
-  if(qZalo&&s) h+='<div class="the hoi"><h3>Zalo có mở đúng khách không ạ?</h3><p class="p">Nếu Zalo báo "không tìm thấy" thì số <b>'+soDep(s)+'</b> chưa dùng Zalo, khách chặn tìm theo số, hoặc số bị sai. Mình gọi hoặc nhắn tin thường giúp em.</p><div class="hang"><a class="b t" data-lh href="tel:'+s+'">Gọi khách</a><a class="b" href="'+sms(s)+'">Nhắn tin SMS</a></div><div class="hang"><button class="b" id="zalo-ok">Zalo mở đúng rồi</button>'+(x.bv>=2&&!xong?'<button class="b" id="zalo-sua">Sửa số khách</button>':'')+'</div></div>';
+  if(qZalo&&s) h+='<div class="the hoi"><h3>Zalo có mở đúng khách không ạ?</h3><p class="p">Nếu Zalo báo "không tìm thấy" thì số <b>'+soDep(s)+'</b> chưa dùng Zalo, khách chặn tìm theo số, hoặc số bị sai. Mình gọi hoặc nhắn tin thường giúp em.</p><div class="hang"><a class="b t" data-lh href="tel:'+s+'">Gọi khách</a><a class="b" href="'+sms(s)+'">Nhắn tin SMS</a></div><div class="hang"><button class="b" id="zalo-ok">Zalo mở đúng rồi</button>'+(x.bv>=4?'<button class="b" id="zalo-khong">Zalo không tìm thấy</button>':'')+(x.bv>=2&&!xong?'<button class="b" id="zalo-sua">Sửa số khách</button>':'')+'</div></div>';
   if(hoi&&b===1&&!qZalo) h+='<div class="the hoi"><h3>Mình gặp được khách chưa ạ?</h3><div class="hang"><button class="b c" data-b="2">Dạ gặp rồi</button>'+(x.bv>=2?'<button class="b" data-kma>Khách không nghe máy</button>':'')+'<button class="b" id="chua-gap">Để sau</button></div></div>';
   h+='<div class="the"><div class="dau"><h3>'+esc(x.gd||'Chưa rõ giai đoạn')+'</h3><span class="n '+(b===-1?'do':b===4?'xanh':'xam')+'">'+esc(b===-1?'Khách không chốt':BUOC[b])+'</span></div>'
    +(x.can?'<small>Cần: '+esc(x.can)+'</small>':'')
@@ -61,7 +61,8 @@ function ve(){
   h+='<p class="p" style="text-align:center">Link này dành riêng cho cửa hàng, nhờ mình đừng chuyển cho khách ạ.</p>';
   $('nd').innerHTML=h;
   each('[data-lh],#zalo-kh',function(e){e.addEventListener('click',function(){hoi=true;});});
-  if($('zalo-ok')) $('zalo-ok').onclick=function(){qZalo=false;ve();};
+  if($('zalo-ok')) $('zalo-ok').onclick=function(){qZalo=false;if(x.bv>=4&&x.zalo!==1)ngam({viec:'zalo',kq:1});ve();};
+  if($('zalo-khong')) $('zalo-khong').onclick=function(){qZalo=false;hoi=false;x.zalo=0;ngam({viec:'zalo',kq:0});ve();bao('Dạ em ghi nhận, mình gọi hoặc nhắn tin giúp em');};
   if($('zalo-sua')) $('zalo-sua').onclick=function(){qZalo=false;ve();if($('sua')){$('sua').classList.remove('an');$('k-sdt').focus();$('k-sdt').scrollIntoView({block:'center'});}};
   if($('zalo-kh')) $('zalo-kh').addEventListener('click',function(){qZalo=true;ctChep(tinKhach());bao('Đã chép lời chào');});
   $('zalo-linh').addEventListener('click',function(){ctChep('Chào Linh, '+x.dlTen+' hỏi về công trình '+x.id+': ');});
@@ -94,6 +95,8 @@ function tinKhach(){
   return 'Chào '+(x.ten||'anh/chị')+', cửa hàng '+x.dlTen+', đại lý gạch Đồng Tâm gần công trình nhà mình ạ.\nCửa hàng có mẫu thật để xem'+(x.ch?' tại '+x.ch:'')+'. Nhà mình cần tư vấn hay báo giá, nhắn lại giúp cửa hàng nha.\nXem trước mẫu và giá niêm yết: '+CT_TRANG+'?ct='+x.id+(x.dl?'&dl='+x.dl+'.'+ch:'');
 }
 function each(q,f){Array.prototype.forEach.call(document.querySelectorAll(q),f);}
+// lưu ngầm, không chặn màn hình
+function ngam(o){o.act='dl';o.id=id;o.k=k;if(o.viec==='zalo')X.zalo=o.kq;ctGhi(o).catch(function(){});}
 function gui(o){
   if(ban) return; ban=true; each('#nd button',function(b){b.disabled=true;});
   o.act='dl'; o.id=id; o.k=k;
