@@ -170,7 +170,7 @@ var GoiY=(function(){
         if(!t){ t=document.createElement('div');t.id='gy-thanh';t.className='gy gy-thanh'; t.innerHTML='<div><button type="button" class="gy-b" id="gy-them" aria-label="Thêm lựa chọn">⋯</button><button type="button" class="gy-b" id="gy-tai">Tải ảnh</button><button type="button" class="gy-b chinh" id="gy-hinh"></button></div>'; document.body.appendChild(t);
           t.querySelector('#gy-hinh').onclick=function(){ if(kep) moChrome(o.linkChrome(chon),o.bao); else gui(tepSan(),'hinh'); }; t.querySelector('#gy-tai').onclick=function(){var f=tepSan();if(f.length){taiVe(f);ghi('tai');o.bao('Đang tải '+f.length+' ảnh về máy');}}; t.querySelector('#gy-them').onclick=moThem; }
         var dang=chon.filter(function(s){return !KHO[s]||KHO[s].st==='dang';}).length,n=tepSan().length,b=t.querySelector('#gy-hinh');
-        b.disabled=dang>0||!n; t.querySelector('#gy-tai').disabled=dang>0||!n; b.textContent=kep?'Mở Chrome gửi '+chon.length+' ảnh':dang?'Đang vẽ '+n+'/'+chon.length+'…':n?'Gửi Zalo '+n+' ảnh':'Chưa vẽ được'; if(kep) b.disabled=false;
+        b.disabled=dang>0||!n; t.querySelector('#gy-tai').disabled=dang>0||!n; b.textContent=kep?'Mở Chrome để gửi':dang?'Đang vẽ '+n+'/'+chon.length+'…':n?'Gửi Zalo '+n+' ảnh':'Chưa vẽ được'; if(kep) b.disabled=false;
       }
       function ghi(kieu){ if(o.daGui) o.daGui(lay(),kieu); }
       function gui(fs,kieu){
