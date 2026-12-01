@@ -9,7 +9,7 @@
 (function(){
 'use strict';
 var NGAN=['Nhận','Liên hệ','Báo giá','Chốt'];
-var id,k,X=null,ban=false,hoi=false,qZalo=false;
+var id,k,X=null,ban=false,hoi=false,qZalo=false,chonSan=[];
 function $(i){return document.getElementById(i);}
 function each(q,f){Array.prototype.forEach.call(document.querySelectorAll(q),f);}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
@@ -17,7 +17,7 @@ function bao(t){var e=$('toast');e.textContent=t;e.classList.add('on');clearTime
 function anh(i,w){return 'https://lh3.googleusercontent.com/d/'+encodeURIComponent(i)+'=w'+w;}
 function loi(t,lai){GoiY.dong();$('day').innerHTML='';$('nd').innerHTML='<div class="the trong">'+esc(t)+(lai?'<div class="hang"><button class="b t" id="lai">Thử lại</button></div>':'')+'</div>';if(lai)$('lai').onclick=tai;}
 function tai(){
-  var h=location.hash.slice(1).split('.'); id=h[0]; k=h[1]||''; X=null;
+  var h=location.hash.slice(1).split('.'); id=h[0]; k=h[1]||''; chonSan=(h[2]||'').split('-').filter(Boolean); X=null;
   if(!id||!k){loi('Link chưa đúng. Nhờ mình mở lại link trong tin Zalo giúp em.');return;}
   $('day').innerHTML=''; $('nd').innerHTML='<div class="the trong">Đang tải…</div>';
   ctDoc({action:'viec',id:id,k:k},function(r){ if(r&&r.ok&&r.k){X=r;ve();} else loi(r&&!r.ok?r.loi:'Trang đang được cập nhật, nhờ mình mở lại sau ít phút.',r&&r.mang); });
@@ -112,7 +112,8 @@ function ve(){
 }
 function moGoiY(){
   var x=X,d=timDaiLy(x.dl),ch=chIdx(),c=d&&d.cuaHang[ch],s=soKhach(x.sdt);
-  GoiY.mo({el:$('gy'),d:d,chIdx:ch,can:x.can,bao:bao,chep:ctChep,tin:tinMau,nutTin:s&&x.zalo===0?'Nhắn tin SMS':'Gửi tin có link',
+  var cs=chonSan; chonSan=[];   // chỉ dùng một lần khi vừa chuyển từ Zalo sang Chrome
+  GoiY.mo({el:$('gy'),d:d,chonSan:cs,linkChrome:function(ds){return CT_TRANG+'viec.html#'+id+'.'+k+(ds.length?'.'+ds.join('-'):'');},chIdx:ch,can:x.can,bao:bao,chep:ctChep,tin:tinMau,nutTin:s&&x.zalo===0?'Nhắn tin SMS':'Gửi tin có link',
     hinh:{cuaHang:x.dlTen,diaChi:x.ch||(c&&c.diaChi)||'',sdt:c&&c.sdt?soDep(c.sdt):'',link:linkKhach(),khach:x.ten||''},
     guiTin:function(t){ctChep(t);if(s&&x.zalo===0)location.href=sms(s,t);else if(s){bao('Đã chép. Trong Zalo giữ ô chat → Dán → Gửi');moZaloKhach(s);}else bao('Đã chép tin, mình dán vào Zalo của khách');},
     moZalo:s&&x.zalo!==0?function(){moZaloKhach(s);}:null,

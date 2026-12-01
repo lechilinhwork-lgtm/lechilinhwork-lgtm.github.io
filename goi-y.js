@@ -104,6 +104,17 @@ var GoiY=(function(){
     return tep(cv,m.t.replace(/[^A-Za-z0-9]+/g,'-')+(m.kc?'-'+m.kc:'')+'.jpg');
   }
   function chiaSeDuoc(fs){ try{ return !!(navigator.share&&navigator.canShare&&navigator.canShare({files:fs})); }catch(e){ return false; } }
+  // Mở trong Zalo/Facebook: trình duyệt nhúng thường không có bảng chia sẻ ảnh -> chuyển sang Chrome, giữ nguyên mẫu đã chọn
+  var UA=navigator.userAgent||'', AND=/Android/i.test(UA), NHUNG=/Zalo|FBAN|FBAV|Instagram|; wv\)/i.test(UA);
+  function coChiaSe(){ try{ return !!(navigator.share&&navigator.canShare&&navigator.canShare({files:[new File([new Blob(['x'])],'a.jpg',{type:'image/jpeg'})]})); }catch(e){ return false; } }
+  function moChrome(url,bao){
+    var roi=false; function an(){roi=true;} document.addEventListener('visibilitychange',an,{once:true});
+    if(AND){
+      location.href='googlechrome://navigate?url='+encodeURIComponent(url);
+      setTimeout(function(){ if(roi||document.hidden) return; location.href='intent://'+url.replace(/^https?:\/\//,'')+'#Intent;scheme=https;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;package=com.android.chrome;end'; },1200);
+    } else location.href='x-safari-'+url;
+    setTimeout(function(){ if(!roi&&!document.hidden) bao('Nếu Chrome chưa mở: bấm dấu ⋮ góc trên, chọn "Mở bằng trình duyệt"'); },2800);
+  }
   function taiVe(fs){ fs.forEach(function(f,i){setTimeout(function(){var a=document.createElement('a'),u=URL.createObjectURL(f);a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u);},5000);},i*350);}); }
 
   // o: {el, d, chIdx, can, hinh:{cuaHang,diaChi,sdt,link,khach}, tin(ds,p), guiTin(tin), nutTin, bao, chep, daGui(ds,kieu), moZalo()}
@@ -123,9 +134,11 @@ var GoiY=(function(){
         if(t) return GOI_Y_MAU.filter(function(m){return boDau(m.t+m.kc).replace(/ /g,'').indexOf(t)>=0;}).sort(function(a,b){return (CO[b.s]||0)-(CO[a.s]||0);});
         var ds=loc(p),co=ds.filter(function(m){return CO[m.s];}); return co.length&&!tatCa?co:ds;
       }
-      o.el.innerHTML='<div class="gy-chips" role="group" aria-label="Khu vực">'+ph.map(function(x,i){return '<button type="button" class="gy-chip" data-p="'+i+'">'+x.ten+'</button>';}).join('')+'</div><input class="gy-tim" type="search" placeholder="Tìm mã, ví dụ DONGVAN 001" aria-label="Tìm mã" autocomplete="off"><div id="gy-luoi"></div>';
+      var kep=NHUNG&&!coChiaSe()&&o.linkChrome; if(o.chonSan) chon=o.chonSan.filter(mau).slice(0,TOI_DA);
+      o.el.innerHTML=(kep?'<div class="gy-kep"><b>Muốn gửi hình thẳng qua Zalo?</b><p>Trang đang mở trong Zalo nên chưa gửi thẳng được. Bấm nút dưới là xong, chỉ một lần.</p><button type="button" class="gy-b chinh" data-chrome>Mở bằng Chrome</button></div>':'')+'<div class="gy-chips" role="group" aria-label="Khu vực">'+ph.map(function(x,i){return '<button type="button" class="gy-chip" data-p="'+i+'">'+x.ten+'</button>';}).join('')+'</div><input class="gy-tim" type="search" placeholder="Tìm mã, ví dụ DONGVAN 001" aria-label="Tìm mã" autocomplete="off"><div id="gy-luoi"></div>';
       var luoi=o.el.querySelector('#gy-luoi'), otim=o.el.querySelector('.gy-tim');
       [].forEach.call(o.el.querySelectorAll('[data-p]'),function(b){b.onclick=function(){p=ph[+b.dataset.p];hien=6;tim=otim.value='';tatCa=false;veLuoi();};});
+      var kc=o.el.querySelector('[data-chrome]'); if(kc) kc.onclick=function(){moChrome(o.linkChrome(chon),o.bao);};
       otim.oninput=function(){tim=otim.value;hien=6;veLuoi();};
       // ---- lưới mẫu
       function veLuoi(){
@@ -155,9 +168,9 @@ var GoiY=(function(){
         var t=document.getElementById('gy-thanh'); document.body.classList.toggle('gy-chon',chon.length>0);
         if(!chon.length){ if(t) t.remove(); return; }
         if(!t){ t=document.createElement('div');t.id='gy-thanh';t.className='gy gy-thanh'; t.innerHTML='<div><button type="button" class="gy-b" id="gy-them" aria-label="Thêm lựa chọn">⋯</button><button type="button" class="gy-b" id="gy-tai">Tải ảnh</button><button type="button" class="gy-b chinh" id="gy-hinh"></button></div>'; document.body.appendChild(t);
-          t.querySelector('#gy-hinh').onclick=function(){gui(tepSan(),'hinh');}; t.querySelector('#gy-tai').onclick=function(){var f=tepSan();if(f.length){taiVe(f);ghi('tai');o.bao('Đang tải '+f.length+' ảnh về máy');}}; t.querySelector('#gy-them').onclick=moThem; }
+          t.querySelector('#gy-hinh').onclick=function(){ if(kep) moChrome(o.linkChrome(chon),o.bao); else gui(tepSan(),'hinh'); }; t.querySelector('#gy-tai').onclick=function(){var f=tepSan();if(f.length){taiVe(f);ghi('tai');o.bao('Đang tải '+f.length+' ảnh về máy');}}; t.querySelector('#gy-them').onclick=moThem; }
         var dang=chon.filter(function(s){return !KHO[s]||KHO[s].st==='dang';}).length,n=tepSan().length,b=t.querySelector('#gy-hinh');
-        b.disabled=dang>0||!n; t.querySelector('#gy-tai').disabled=dang>0||!n; b.textContent=dang?'Đang vẽ '+n+'/'+chon.length+'…':n?'Gửi Zalo '+n+' ảnh':'Chưa vẽ được';
+        b.disabled=dang>0||!n; t.querySelector('#gy-tai').disabled=dang>0||!n; b.textContent=kep?'Mở Chrome gửi '+chon.length+' ảnh':dang?'Đang vẽ '+n+'/'+chon.length+'…':n?'Gửi Zalo '+n+' ảnh':'Chưa vẽ được'; if(kep) b.disabled=false;
       }
       function ghi(kieu){ if(o.daGui) o.daGui(lay(),kieu); }
       function gui(fs,kieu){
@@ -187,7 +200,7 @@ var GoiY=(function(){
         d.querySelector('[data-dong]').onclick=function(){d.remove();}; d.onclick=function(e){if(e.target===d)d.remove();};
         ghi(kieu);
       }
-      veLuoi();
+      veLuoi(); chon.forEach(chuanBi); veThanh(); if(chon.length) o.el.scrollIntoView();
     }).catch(function(){o.el.innerHTML='<p class="gy-p">Chưa tải được mẫu.</p><button type="button" class="gy-b" data-lai>Tải lại</button>';o.el.querySelector('[data-lai]').onclick=function(){mo(o);};});
   }
   // gỡ thanh gửi khi trang đóng phần gợi ý
