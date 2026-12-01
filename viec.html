@@ -15,7 +15,7 @@ function each(q,f){Array.prototype.forEach.call(document.querySelectorAll(q),f);
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function bao(t){var e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(bao.h);bao.h=setTimeout(function(){e.classList.remove('on');},3000);}
 function anh(i,w){return 'https://lh3.googleusercontent.com/d/'+encodeURIComponent(i)+'=w'+w;}
-function loi(t,lai){$('day').innerHTML='';$('nd').innerHTML='<div class="the trong">'+esc(t)+(lai?'<div class="hang"><button class="b t" id="lai">Thử lại</button></div>':'')+'</div>';if(lai)$('lai').onclick=tai;}
+function loi(t,lai){GoiY.dong();$('day').innerHTML='';$('nd').innerHTML='<div class="the trong">'+esc(t)+(lai?'<div class="hang"><button class="b t" id="lai">Thử lại</button></div>':'')+'</div>';if(lai)$('lai').onclick=tai;}
 function tai(){
   var h=location.hash.slice(1).split('.'); id=h[0]; k=h[1]||''; X=null;
   if(!id||!k){loi('Link chưa đúng. Nhờ mình mở lại link trong tin Zalo giúp em.');return;}
@@ -90,7 +90,7 @@ function ve(){
   } else h+=(x.ten?'<p class="so-kh">'+esc(x.ten)+'</p>':'')+'<p class="p">Chưa có số khách. Mình ghé công trình xin giúp em, hoặc nhắn em Linh ạ.</p><div class="hang">'+(x.bv>=2&&!xong?'<button class="b t" data-mo="sua">Thêm số khách</button>':'')+'<button class="b" data-mo="tin">Lời chào</button></div>';
   h+='</div>';
   // 3. Gợi ý mẫu: phần quan trọng nhất sau khi nhận
-  if(!xong) h+='<div class="the nb"><h3>Gợi ý mẫu cho khách</h3><p class="p" id="da-mau">'+(x.mau?'Đã gửi: '+esc(x.mau):'Chọn vài mẫu, trang tạo sẵn hình đẹp để gửi Zalo.')+'</p>'+(b>=1?'':'<div class="hang" id="nut-gy"><button class="b t" id="mo-gy">Xem mẫu gợi ý</button></div>')+'<div id="gy"></div></div>';
+  if(!xong) h+='<div class="the nb"><h3>Gợi ý mẫu cho khách</h3><p class="p" id="da-mau">'+(x.mau?'Đã gửi: '+esc(x.mau):'Chạm mẫu, bấm Gửi Zalo là xong.')+'</p>'+(b>=1?'':'<div class="hang" id="nut-gy"><button class="b t" id="mo-gy">Xem mẫu gợi ý</button></div>')+'<div id="gy"></div></div>';
   // 4. Công trình: đường đi, ảnh, ghi chú
   var a=[],gc=[];(x.lan||[]).forEach(function(l){l.anh.forEach(function(i){a.push(i);});if(l.ghiChu&&gc.indexOf(l.ghiChu)<0)gc.push(l.ghiChu);});
   if(x.lat||a.length||gc.length) h+='<div class="the"><h3>Công trình</h3>'+(gc.length?'<p class="p">'+gc.map(esc).join('. ')+'</p>':'')+(x.lat&&x.lng?'<div class="hang"><a class="b t" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/dir/?api=1&destination='+x.lat+','+x.lng+'">Chỉ đường</a></div>':'')
@@ -98,7 +98,7 @@ function ve(){
   // 5. Cửa hàng + hỗ trợ
   h+='<div class="the">'+(x.kch?'<a class="o" href="cua-hang.html#'+esc(x.dl)+'.'+esc(x.kch)+'"><span><b>Tất cả công trình của cửa hàng</b>'+(x.soKhac?'<br><small>Còn '+x.soKhac+' công trình khác</small>':'')+'</span><b>›</b></a>':'')+'<a class="o" id="zalo-linh" href="https://zalo.me/'+ZALO_TU_VAN+'" target="_blank" rel="noopener noreferrer"><span><b>Nhắn em Linh</b><br><small>Cần mẫu thật, báo giá, số khách</small></span><b>›</b></a><a class="o" href="tel:'+ZALO_TU_VAN+'"><span><b>Gọi em Linh</b></span><b>›</b></a></div>';
   h+='<p class="p" style="text-align:center">Link này dành riêng cho cửa hàng, nhờ mình đừng chuyển cho khách ạ.</p>';
-  $('nd').innerHTML=h;
+  GoiY.dong(); $('nd').innerHTML=h;
   // thanh đáy: luôn thấy đúng MỘT việc kế tiếp
   $('day').innerHTML=xong?'':'<div class="w">'+(b===0?(baoBan?'':'<button class="b" id="ban">Đang bận</button>')+'<button class="b c" data-b="1">Nhận công trình</button>':'<button class="b" data-mo="rot">Chưa mua</button>'+(b===1?'<button class="b c" data-b="2">Đã liên hệ khách</button>':b===2?'<button class="b c" data-b="3">Đã báo giá</button>':'<button class="b c" data-mo="chot">Khách đã chốt</button>'))+'</div>';
   ganNut($('nd')); ganNut($('day')); veHoi();

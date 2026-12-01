@@ -559,7 +559,7 @@ $('gui-cn').onclick=function(){
   else moZaloCN(sdt);
 };
 // Gợi ý mẫu có hình cho chủ nhà: dùng chung với trang đại lý, tin và hình đều dẫn về đại lý đã chọn
-function dongGoiY(){ $('gy').innerHTML=''; $('mo-gy').classList.remove('an'); }
+function dongGoiY(){ GoiY.dong(); $('gy').innerHTML=''; $('mo-gy').classList.remove('an'); }
 $('mo-gy').onclick=function(){
   var x=dlChon(); if(!x) return; var sdt=$('k-sdt').value.replace(/\D/g,''), ten=$('k-ten').value.trim(), s=x.c.sdt||x.d.cuaHang[0].sdt, lk=function(sp){ return TRANG_KHACH+'?'+(sp?'sp='+sp+'&':'')+'ct='+phieu.id+'&dl='+phieu.dl+'.'+phieu.ch; };
   this.classList.add('an');
