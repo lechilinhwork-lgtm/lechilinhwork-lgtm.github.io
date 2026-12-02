@@ -441,11 +441,11 @@ function veNut(){
   var coDL=!!phieu.dl, canLuu=!!CT_API;
   $('luu-hs').classList.toggle('an',!canLuu);
   $('luu-hs').disabled=!coDL || phieu.daLuu;
-  $('luu-hs').textContent = phieu.daLuu ? '✓ Đã lưu hồ sơ' : (phieu.gheLai?'☁️ Cập nhật hồ sơ công trình':'☁️ Lưu hồ sơ công trình');
+  $('luu-hs').textContent = phieu.daLuu ? '✓ Đã lưu hồ sơ' : phieu.k ? '☁️ Có thay đổi, bấm lưu lại' : (phieu.gheLai?'☁️ Cập nhật hồ sơ công trình':'☁️ Lưu hồ sơ công trình');
   // Có hồ sơ chung: lưu xong mới gửi (để tin có link hồ sơ). Chưa có: gửi luôn.
   var choGui = coDL && (!canLuu || phieu.daLuu || phieu.luuLoi);
   $('gui').disabled=!choGui; $('mo-zalo').disabled=!choGui; $('gui-cn').disabled=!choGui; $('qr-cn').disabled=!choGui; $('mo-gy').disabled=!choGui; if(!choGui) dongGoiY();
-  $('goi-y-gui').textContent = canLuu && !phieu.daLuu && !phieu.luuLoi ? 'Bấm "Lưu hồ sơ" trước, tin Zalo sẽ có link xem ảnh và tiến độ công trình.' : '"Gửi Zalo kèm ảnh": chọn Zalo rồi chọn đúng đại lý. Nếu điện thoại không hỗ trợ, dùng "Mở Zalo đại lý" rồi dán tin.';
+  $('goi-y-gui').textContent = canLuu && !phieu.daLuu && !phieu.luuLoi && phieu.k ? 'Mình vừa sửa thông tin: bấm lưu lại ở trên rồi gửi tiếp.' : canLuu && !phieu.daLuu && !phieu.luuLoi ? 'Bấm "Lưu hồ sơ" trước, tin Zalo sẽ có link xem ảnh và tiến độ công trình.' : '"Gửi Zalo kèm ảnh": chọn Zalo rồi chọn đúng đại lý. Nếu điện thoại không hỗ trợ, dùng "Mở Zalo đại lý" rồi dán tin.';
   $('tin').textContent=soanTin()||'Chọn đại lý để soạn tin.';
 }
 $('xem').onclick=function(){ $('tin').classList.toggle('hien'); this.textContent=$('tin').classList.contains('hien')?'Ẩn tin nhắn':'Xem trước tin nhắn'; };
