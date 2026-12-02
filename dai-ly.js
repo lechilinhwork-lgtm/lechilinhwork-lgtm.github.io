@@ -20,7 +20,7 @@ var DAI_LY = [
       { diaChi:'436 Lê Văn Việt, Tăng Nhơn Phú, TP.HCM', sdt:'0906778388', lat:10.8442751, lng:106.7891714 },
       { diaChi:'730 Lã Xuân Oai, Long Trường, TP.HCM',   sdt:'0906778388', lat:10.8076279, lng:106.8162281 },
       { diaChi:'303 Đường số 442, Tăng Nhơn Phú, TP.HCM', sdt:'0906778388', lat:10.8402564, lng:106.796096 }
-    ], mau:[ {ten:'CÔNG TY TNHH VẬT LIỆU XÂY DỰNG THIÊN LỘC', ch:[1,2]}, {ten:'Cty TNHH VLXD Thiên Lộc ( Lê Văn Việt )', ch:[0]} ]},
+    ], mau:[ {ten:'CÔNG TY TNHH VẬT LIỆU XÂY DỰNG THIÊN LỘC', ch:[1,2]}, {ten:'Cty TNHH VLXD Thiên Lộc ( Lê Văn Việt )', ch:[0]}, {ten:'Thiên Lộc Home', ch:[2]} ]},
   { ma:'110198', ten:'Đặng Ngọc Anh', tenDay:'Công ty CP Đặng Ngọc Anh', cuaHang:[
       { diaChi:'221 Hoàng Hữu Nam, Tăng Nhơn Phú, TP.HCM', sdt:'0973609898', lat:10.8591287, lng:106.8134277 } ],
     mau:[ {ten:'CÔNG TY CỔ PHẦN ĐẶNG NGỌC ANH'} ]},
