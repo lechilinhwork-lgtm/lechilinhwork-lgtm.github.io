@@ -706,13 +706,33 @@ label.ai-nut{display:flex;align-items:center;justify-content:center;gap:8px;widt
 }
 
 .seo-lk{display:block;margin-top:8px;font-size:12.5px}.seo-lk a{color:#8C1206;text-decoration:underline}
+/* ===== MÁY TÍNH: gọn hơn, rộng hơn ở màn hình lớn ===== */
+.xem-them{display:none}
+@media (min-width:1000px){
+  .hd{padding:26px 0 70px}
+  .tn-lk a.on{background:#FDF0EF;color:#8C1206}
+  .noi-bat:not(.mo) .sp:nth-child(n+9){display:none!important}
+  #gia-tot .noi-bat:not(.mo) .sp:nth-child(n+9){display:none!important}
+  .xem-them{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;margin-top:16px;border:1.5px solid var(--vien);border-radius:12px;background:#fff;font:inherit;font-weight:700;font-size:15px;color:var(--chu);cursor:pointer}
+  .xem-them:hover{border-color:#8C1206;color:#8C1206}
+  .sp{transition:transform .15s,box-shadow .15s}
+  .sp:hover{transform:translateY(-3px);box-shadow:0 12px 26px rgba(17,24,39,.12)}
+  .khoi{scroll-margin-top:76px}
+}
+@media (min-width:1300px){
+  .wrap,.topnav .in{max-width:1320px}
+  .noi-bat,#gia-tot .noi-bat{grid-template-columns:repeat(5,1fr)!important}
+  .noi-bat:not(.mo) .sp:nth-child(n+9),#gia-tot .noi-bat:not(.mo) .sp:nth-child(n+9){display:flex!important}
+  .noi-bat:not(.mo) .sp:nth-child(n+11),#gia-tot .noi-bat:not(.mo) .sp:nth-child(n+11){display:none!important}
+  #chon .luoi{grid-template-columns:repeat(4,1fr)!important}
+}
 </style>
 </head>
 <body>
 
 <nav class="topnav" id="topnav"><div class="in">
   <a class="tn-logo" href="./"><img src="logo-dongtam.png" alt=""><span>Dongtam</span></a>
-  <div class="tn-lk"><a href="#chon">Gạch ốp lát</a><a href="#ngoi">Ngói lợp mái</a><a href="#keo">Keo, chà ron</a><a href="#huong-dan">Hướng dẫn</a><a href="#dai-ly">Đại lý gần bạn</a></div>
+  <div class="tn-lk"><a href="#chon">Gạch ốp lát</a><a href="#ngoi">Ngói lợp mái</a><a href="#keo">Keo, chà ron</a><a href="#huong-dan">Hướng dẫn</a><a href="#dai-ly">Đại lý gần bạn</a><a href="bai-viet/">Bài viết</a></div>
   <a class="tn-luu an" id="tn-luu" href="#luu">♥ Đã lưu <b id="tn-luu-so">0</b></a>
   <a class="nut zl tn-zalo" id="tn-zalo" href="#dai-ly">Nhắn đại lý</a>
 </div></nav>
@@ -1302,6 +1322,21 @@ function htmlThe(s, luong){
     +'</div></button>';
 }
 var gtTab=1;
+function nutXemThem(el){
+  var cot=innerWidth>=1300?10:8, b=el.nextElementSibling&&el.nextElementSibling.classList.contains('xem-them')?el.nextElementSibling:null;
+  el.classList.remove('mo');
+  if(el.children.length<=cot){ if(b) b.remove(); return; }
+  if(!b){ b=document.createElement('button'); b.type='button'; b.className='xem-them'; el.parentNode.insertBefore(b,el.nextSibling); }
+  b.textContent='Xem thêm '+(el.children.length-cot)+' mẫu';
+  b.onclick=function(){ el.classList.add('mo'); b.remove(); };
+}
+// thanh điều hướng máy tính: tô mục đang xem
+(function(){
+  if(!window.IntersectionObserver) return;
+  var lk=[].slice.call(document.querySelectorAll('.tn-lk a[href^="#"]'));
+  var ob=new IntersectionObserver(function(ds){ ds.forEach(function(d){ if(d.isIntersecting) lk.forEach(function(a){ a.classList.toggle('on',a.getAttribute('href')==='#'+d.target.id); }); }); },{rootMargin:'-40% 0px -55% 0px'});
+  lk.forEach(function(a){ var s=document.querySelector(a.getAttribute('href')); if(s) ob.observe(s); });
+})();
 function veGiaTot(){
   var el=$('gia-tot'); if(!ctConHan()){ el.classList.add('an'); return; }
   var thang=CT_THANG.thang.split('/')[0];
@@ -1316,7 +1351,7 @@ function veGiaTot(){
   $('gt-tab').innerHTML=(d1.length?'<button role="tab" aria-selected="'+(gtTab===1)+'" class="'+(gtTab===1?'on':'')+'" data-t="1">'+CT_THANG.ten1+' ('+d1.length+')</button>':'')
     +(d2.length?'<button role="tab" aria-selected="'+(gtTab===2)+'" class="'+(gtTab===2?'on':'')+'" data-t="2">'+CT_THANG.ten2+' ('+d2.length+')</button>':'');
   Array.prototype.forEach.call($('gt-tab').querySelectorAll('button'),function(b){ b.onclick=function(){ gtTab=+b.dataset.t; veGiaTot(); }; });
-  $('ds-gia-tot').innerHTML=(gtTab===1?d1:d2).map(function(x){ return htmlThe(x,0); }).join('');
+  $('ds-gia-tot').innerHTML=(gtTab===1?d1:d2).map(function(x){ return htmlThe(x,0); }).join(''); nutXemThem($('ds-gia-tot'));
   ganMo($('ds-gia-tot'));
   el.classList.remove('an');
 }
@@ -1327,7 +1362,7 @@ function veChuLuc(){
   var dem={}, chon=[];
   ds.forEach(function(s){ var bst=tenMau(s.ma).split(' ')[0], tran=laNoiBat(s)?3:2; if(chon.length<16 && (dem[bst]||0)<tran){ dem[bst]=(dem[bst]||0)+1; chon.push(s); } });
   $('chu-luc').classList.toggle('an',!chon.length);
-  $('ds-chu-luc').innerHTML=chon.map(function(s){ return htmlThe(s,0); }).join('');
+  $('ds-chu-luc').innerHTML=chon.map(function(s){ return htmlThe(s,0); }).join(''); nutXemThem($('ds-chu-luc'));
   ganMo($('ds-chu-luc'));
 }
 function taiDuLieu(){
