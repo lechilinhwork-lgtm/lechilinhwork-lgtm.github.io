@@ -309,6 +309,45 @@ var phieu, viTri=null;
 function moi(){ phieu={id:'CT'+Date.now().toString(36).toUpperCase(), gd:'', can:[], dl:'', ch:0, anh:[], gheLai:null, daLuu:false, k:''}; }
 moi();
 
+// ===== Phiếu nháp: điện thoại hay tắt trang khi qua Zalo / camera / nghe máy -> vào lại vẫn còn ảnh, lựa chọn, thông tin khách =====
+// Lưu trong bộ nhớ trình duyệt (IndexedDB) của máy, giữ 24 giờ, xoá khi bấm "Xong, chào công trình tiếp theo".
+var NHAP_DB=null, nhapT=0, nhapTat=true, nhapGiuDL=false;
+function nhapMo(){ return new Promise(function(ok){ if(NHAP_DB) return ok(NHAP_DB); try{ var r=indexedDB.open('chao_ct',1); r.onupgradeneeded=function(){ r.result.createObjectStore('nhap'); }; r.onsuccess=function(){ NHAP_DB=r.result; ok(NHAP_DB); }; r.onerror=function(){ ok(null); }; }catch(e){ ok(null); } }); }
+function nhapGhi(v){ return nhapMo().then(function(db){ if(!db) return; return new Promise(function(ok){ try{ var tx=db.transaction('nhap','readwrite'), s=tx.objectStore('nhap'); if(v) s.put(v,'p'); else s.delete('p'); tx.oncomplete=ok; tx.onerror=ok; tx.onabort=ok; }catch(e){ ok(); } }); }); }
+function nhapDoc(){ return nhapMo().then(function(db){ if(!db) return null; return new Promise(function(ok){ try{ var q=db.transaction('nhap').objectStore('nhap').get('p'); q.onsuccess=function(){ ok(q.result||null); }; q.onerror=function(){ ok(null); }; }catch(e){ ok(null); } }); }); }
+function nhapCo(){ return phieu.anh.length || phieu.gd || phieu.can.length || phieu.gheLai || $('ghi-chu').value.trim() || $('k-ten').value.trim() || $('k-sdt').value.trim(); }
+function nhapLuu(ngay){
+  if(nhapTat) return; clearTimeout(nhapT);
+  var f=function(){
+    if(!nhapCo()){ nhapGhi(null); return; }
+    var p={}; for(var k in phieu) if(k!=='anh') p[k]=phieu[k];
+    p.anh=phieu.anh.map(function(a){ return {b64:a.b64, nho:a.nho}; });
+    nhapGhi({t:Date.now(), phieu:p, viTri:viTri, gc:$('ghi-chu').value, ten:$('k-ten').value, sdt:$('k-sdt').value, mo:$('them-tt').classList.contains('hien'),
+      tt:[$('tt').className,$('tt').textContent], hs:$('link-hs').classList.contains('hien')?$('link-hs').innerHTML:'', xong:!$('xong').classList.contains('an')});
+  };
+  if(ngay) f(); else nhapT=setTimeout(f,300);
+}
+function nhapKhoiPhuc(n){
+  if(!n||!n.phieu||Date.now()-n.t>24*3600e3) return false;
+  var p=n.phieu;
+  p.anh=(p.anh||[]).map(function(a){
+    var x={b64:a.b64, nho:a.nho, file:null, cv:null}, img=new Image();
+    img.onload=function(){ var cv=document.createElement('canvas'); cv.width=img.width; cv.height=img.height; cv.getContext('2d').drawImage(img,0,0); x.cv=cv;
+      cv.toBlob(function(b){ x.file=new File([b],phieu.id+'_'+(phieu.anh.indexOf(x)+1)+'.jpg',{type:'image/jpeg'}); },'image/jpeg',0.8); };
+    img.src=a.b64; return x;
+  });
+  phieu=p; if(n.viTri) viTri=n.viTri;
+  $('ghi-chu').value=n.gc||''; $('k-ten').value=n.ten||''; $('k-sdt').value=n.sdt||'';
+  if(n.mo) $('them-tt').classList.add('hien');
+  if(n.tt&&n.tt[1]){ $('tt').className=n.tt[0]; $('tt').textContent=n.tt[1]; }
+  if(n.hs){ $('link-hs').innerHTML=n.hs; $('link-hs').classList.add('hien'); }
+  if(n.xong) $('xong').classList.remove('an');
+  nhapGiuDL=!!phieu.dl;
+  return true;
+}
+document.addEventListener('visibilitychange',function(){ if(document.hidden) nhapLuu(true); });
+window.addEventListener('pagehide',function(){ nhapLuu(true); });
+
 // ===== Ảnh: nén ~1000px để gửi/lưu, kèm ảnh nhỏ 240px cho danh sách trên máy =====
 function nhanAnh(files){
   Array.prototype.slice.call(files||[]).forEach(function(f){
@@ -339,7 +378,7 @@ function veAnh(){
   $('so-anh').textContent=n?n+'/'+TOI_DA_ANH+' ảnh':'';
   $('anh-ds').innerHTML=phieu.anh.map(function(a,i){ return '<div class="o" style="background-image:url('+a.nho+')"><button data-bo="'+i+'" aria-label="Bỏ ảnh">✕</button></div>'; }).join('')
     +(n<TOI_DA_ANH?'<label><span>＋</span>Chụp thêm<input type="file" accept="image/*" capture="environment" class="nhap-anh" hidden></label>':'');
-  ganNhap($('anh-ds'));
+  ganNhap($('anh-ds')); nhapLuu();
   Array.prototype.forEach.call($('anh-ds').querySelectorAll('[data-bo]'),function(b){ b.onclick=function(){ phieu.anh.splice(+b.dataset.bo,1); phieu.daLuu=false; veAnh(); veNut(); }; });
 }
 ganNhap(document);
@@ -352,7 +391,7 @@ function layViTri(){
   navigator.geolocation.getCurrentPosition(function(p){
     viTri={lat:p.coords.latitude,lng:p.coords.longitude,acc:Math.round(p.coords.accuracy)};
     v.className='vitri ok'; $('vitri-chu').textContent='📍 Đã lấy vị trí (sai số ~'+viTri.acc+' m)';
-    $('lay-lai').hidden=false; if(!phieu.gheLai) veDaiLy(true); timGan();
+    $('lay-lai').hidden=false; if(!phieu.gheLai) veDaiLy(!nhapGiuDL); nhapGiuDL=false; timGan();
   },function(){
     v.className='vitri'; $('vitri-chu').textContent='📍 Chưa lấy được vị trí, bật GPS hoặc chọn đại lý bên dưới.';
     $('lay-lai').hidden=false; timGanTrenMay();
@@ -447,6 +486,7 @@ function veNut(){
   $('gui').disabled=!choGui; $('mo-zalo').disabled=!choGui; $('gui-cn').disabled=!choGui; $('qr-cn').disabled=!choGui; $('mo-gy').disabled=!choGui; if(!choGui) dongGoiY();
   $('goi-y-gui').textContent = canLuu && !phieu.daLuu && !phieu.luuLoi && phieu.k ? 'Mình vừa sửa thông tin: bấm lưu lại ở trên rồi gửi tiếp.' : canLuu && !phieu.daLuu && !phieu.luuLoi ? 'Bấm "Lưu hồ sơ" trước, tin Zalo sẽ có link xem ảnh và tiến độ công trình.' : '"Gửi Zalo kèm ảnh": chọn Zalo rồi chọn đúng đại lý. Nếu điện thoại không hỗ trợ, dùng "Mở Zalo đại lý" rồi dán tin.';
   $('tin').textContent=soanTin()||'Chọn đại lý để soạn tin.';
+  nhapLuu();
 }
 $('xem').onclick=function(){ $('tin').classList.toggle('hien'); this.textContent=$('tin').classList.contains('hien')?'Ẩn tin nhắn':'Xem trước tin nhắn'; };
 
@@ -576,7 +616,7 @@ function moZaloCN(sdt){
     else bao('Đã chép tin. Mở Zalo của chủ nhà rồi dán (hoặc ghi SĐT khách để mở thẳng).');
   });
 }
-function daGuiCN(){ luuTrenMay(false,false,true); $('xong').classList.remove('an'); }
+function daGuiCN(){ luuTrenMay(false,false,true); $('xong').classList.remove('an'); nhapLuu(true); }
 $('qr-cn').onclick=function(){
   if(typeof qrcode!=='function'){ bao('Chưa tải được thư viện QR, kiểm tra mạng'); return; }
   var link=linkKhach(), q=qrcode(0,'M'); q.addData(link); q.make();
@@ -597,7 +637,7 @@ function moZalo(){
 }
 $('mo-zalo').onclick=moZalo;
 // Gửi xong không tự xoá phiếu: anh còn gửi chủ nhà / cho quét QR, rồi bấm "Xong" để sang công trình mới
-function daGui(){ luuTrenMay(true); if(phieu.k&&pin()) ctGhi({act:'anh',viec:'gui',id:phieu.id,pin:pin()}).catch(function(){}); $('xong').classList.remove('an'); bao('Đã ghi nhận. Gửi chủ nhà hoặc bấm "Xong" để sang công trình tiếp theo'); }
+function daGui(){ luuTrenMay(true); if(phieu.k&&pin()) ctGhi({act:'anh',viec:'gui',id:phieu.id,pin:pin()}).catch(function(){}); $('xong').classList.remove('an'); nhapLuu(true); bao('Đã ghi nhận. Gửi chủ nhà hoặc bấm "Xong" để sang công trình tiếp theo'); }
 
 // ===== Danh sách trên điện thoại =====
 function doc(){ try{ return JSON.parse(localStorage.getItem(KHOA)||'[]')||[]; }catch(e){ return []; } }
@@ -684,7 +724,14 @@ $('excel').onclick=function(){
   document.body.appendChild(a); a.click(); a.remove();
 };
 
-veChips(); veAnh(); veDaiLy(); veLichSu(); layViTri(); taiThongKe();
+nhapDoc().then(function(n){
+  var co=false; try{ co=nhapKhoiPhuc(n); }catch(e){ moi(); }
+  veChips(); veAnh(); veDaiLy(); veLichSu(); taiThongKe();
+  if(co && viTri){ $('vitri').className='vitri ok'; $('vitri-chu').textContent='📍 Đã lấy vị trí (sai số ~'+viTri.acc+' m)'; $('lay-lai').hidden=false; nhapGiuDL=false; if(phieu.gheLai) veGhe([]); else timGan(); }
+  else layViTri();
+  nhapTat=false;
+  if(co){ bao('Đã mở lại công trình đang làm dở'+(phieu.anh.length?' ('+phieu.anh.length+' ảnh)':'')); if(!n.phieu.daLuu) nhapLuu(); }
+});
 if(location.hash==='#dang-nhap'&&!phien()) moDangNhap(function(){ location.href='viec-hom-nay.html'; });
 })();
 </script>
