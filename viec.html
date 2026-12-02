@@ -117,6 +117,7 @@ function moGoiY(){
     hinh:{cuaHang:x.dlTen,diaChi:x.ch||(c&&c.diaChi)||'',sdt:c&&c.sdt?soDep(c.sdt):'',link:linkKhach(),khach:x.ten||''},
     guiTin:function(t){ctChep(t);if(s&&x.zalo===0)location.href=sms(s,t);else if(s){bao('Đã chép. Trong Zalo giữ ô chat → Dán → Gửi');moZaloKhach(s);}else bao('Đã chép tin, mình dán vào Zalo của khách');},
     moZalo:s&&x.zalo!==0?function(){moZaloKhach(s);}:null,
+    xinMau:X.bv>=6?function(t){ngam({viec:'xinmau',mau:t});bao('Dạ em nhận rồi, em sẽ liên hệ gửi mẫu thật cho cửa hàng ạ');}:null,
     daGui:function(ds,kieu){x.mau=ds.map(function(m){return m.t+(m.kc?' '+m.kc:'');}).join(', ');if($('da-mau'))$('da-mau').textContent='Đã gửi: '+x.mau;if(x.bv>=5)ngam({viec:'mau',mau:x.mau,kieu:kieu});}});
 }
 // lưu ngầm, không chặn màn hình

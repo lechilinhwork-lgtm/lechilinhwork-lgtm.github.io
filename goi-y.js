@@ -24,7 +24,7 @@ var GoiY=(function(){
     (goc.banChay||[]).forEach(function(s,i){ if(!(s in HANG)) HANG[s]=i; });
   }
   function tai(){
-    if(!daNap) daNap=Promise.all([nap('goi-y-mau.js'),nap('mau-dai-ly.js')]).then(function(){
+    if(!daNap) daNap=Promise.all([nap('goi-y-mau.js'),nap('mau-dai-ly.js'),typeof CT_THANG==='undefined'?nap('ct-thang.js').catch(function(){}):0]).then(function(){
       return new Promise(function(ok){
         var xong=false,cb='_gy'+Date.now(),s=document.createElement('script');
         function ra(r){if(xong)return;xong=true;window[cb]=function(){};ok(r&&r.mau&&r.dl&&r.dl.length?r:MAU_DAI_LY_CHUP);}
@@ -41,6 +41,12 @@ var GoiY=(function(){
     function hang(m){return m.s in HANG?HANG[m.s]:9999;}
     return ds.sort(function(a,b){return (CO[b.s]||0)-(CO[a.s]||0)||hang(a)-hang(b);});
   }
+  function ctM(m){ try{ return typeof ctCua==='function'?ctCua(m.s):null; }catch(e){ return null; } }
+  function hangM(m){ return m.s in HANG?HANG[m.s]:9999; }
+  var NHOM=[{id:'co',ten:'Có tại cửa hàng'},{id:'ban',ten:'Bán chạy'},{id:'ct',ten:'Giá tốt tháng'},{id:'moi',ten:'Mẫu mới'},{id:'tat',ten:'Mẫu khác'}];
+  var MAU=[{id:'',ten:'Mọi màu'},{id:'trang',ten:'Trắng'},{id:'kem',ten:'Kem, be'},{id:'xam',ten:'Xám'},{id:'go',ten:'Vân gỗ'},{id:'dam',ten:'Màu đậm'}];
+  // mẫu không có tại cửa hàng: chỉ đưa mẫu còn hàng (có cờ c); ngói không có số tồn trong dữ liệu nên giữ nguyên
+  function conHang(m){ return m.cn==='NGOI'||m.c===1||m.c===undefined; }
   function gia(m){return String(m.g).replace(/\B(?=(\d{3})+(?!\d))/g,'.')+' đ/'+(m.cn==='NGOI'?'viên':'m²');}
   function kichTen(m){return m.kc?m.kc.replace('x',' x ')+' cm':'';}
 
@@ -99,7 +105,7 @@ var GoiY=(function(){
     var q=o.link?176:0,co=veQR(g,o.link,W-q-30,HI+(CH-q)/2,q),R=W-64-(co?q+30:0),y=HI+24;
     chu(g,m.t,32,y,R,50,true,'#FFFFFF'); var rt=g.measureText(m.t).width; if(m.kc&&rt+250<R) chu(g,kichTen(m),32+rt+24,y+12,R-rt-24,36,false,'#A9A9A9');
     y+=64; g.font='34px Arial, sans-serif';g.fillStyle='#A9A9A9';g.fillText('Giá niêm yết',32,y+4);var rg=g.measureText('Giá niêm yết').width; chu(g,gia(m),32+rg+18,y,R-rg-18,42,true,'#F3E2B3');
-    y+=62; chu(g,(CO[m.s]?'Có mẫu thật tại ':'')+o.cuaHang+(o.sdt?' · '+o.sdt:''),32,y,R,30,true,'#FFFFFF'); y+=42;
+    y+=62; chu(g,(CO[m.s]?'Có mẫu thật tại ':'Đặt qua cửa hàng ')+o.cuaHang+(o.sdt?' · '+o.sdt:''),32,y,R,30,true,'#FFFFFF'); y+=42;
     if(o.diaChi) chu(g,o.diaChi,32,y,R,26,false,'#A9A9A9');
     return tep(cv,m.t.replace(/[^A-Za-z0-9]+/g,'-')+(m.kc?'-'+m.kc:'')+'.jpg');
   }
@@ -128,30 +134,43 @@ var GoiY=(function(){
     tai().then(function(goc){
       ap(goc,o.d,o.chIdx);
       var can=o.can||'',ph=[]; if(/Ngói/.test(can)) ph.push(NGOI); if(/Gạch|Keo/.test(can)||!ph.length) ph=ph.concat(PHONG);
-      var p=ph[ph.length>1&&ph[0]===NGOI&&/Gạch/.test(can)?1:0], chon=[], tro=0, hien=6, tim='', tatCa=false, KHO={}, tepGop=null, lanGop=0;
+      var p=ph[ph.length>1&&ph[0]===NGOI&&/Gạch/.test(can)?1:0], chon=[], tro=0, hien=6, tim='', nhom='', mauLoc='', KHO={}, tepGop=null, lanGop=0;
       function mau(s){return GOI_Y_MAU.filter(function(m){return m.s===s;})[0];}
       function lay(){return chon.map(mau).filter(Boolean);}
       function danhSach(){
         var t=boDau(tim).replace(/ /g,'');
         if(t) return GOI_Y_MAU.filter(function(m){return boDau(m.t+m.kc).replace(/ /g,'').indexOf(t)>=0;}).sort(function(a,b){return (CO[b.s]||0)-(CO[a.s]||0);});
-        var ds=loc(p),co=ds.filter(function(m){return CO[m.s];}); return co.length&&!tatCa?co:ds;
+        var ds=loc(p).filter(function(m){ return !mauLoc||m.gm===mauLoc; });
+        if(nhom==='co') return ds.filter(function(m){return CO[m.s];});
+        ds=ds.filter(function(m){return !CO[m.s]&&conHang(m);});   // các nhóm khác: chỉ mẫu cửa hàng CHƯA có, còn hàng
+        if(nhom==='ban') return ds.filter(function(m){return hangM(m)<300;}).sort(function(a,b){return hangM(a)-hangM(b);});
+        if(nhom==='ct') return ds.filter(ctM).sort(function(a,b){return (ctM(a)[0]-ctM(b)[0])||hangM(a)-hangM(b);});
+        if(nhom==='moi') return ds.filter(function(m){return m.mm;});
+        return ds;
       }
+      function demNhom(id){ var g=nhom; nhom=id; var n=danhSach().length; nhom=g; return n; }
+      function nhan(m){ var c=ctM(m),h=hangM(m); return CO[m.s]?'<i>Có mẫu</i>':(c?'<i class="ct">'+(c[0]===1?'Giá tốt':'Xả kho')+'</i>':h<100?'<i class="bc">Bán chạy</i>':m.mm?'<i class="moi">Mới</i>':''); }
       var kep=DT&&NHUNG&&!coChiaSe()&&o.linkChrome; if(o.chonSan) chon=o.chonSan.filter(mau).slice(0,TOI_DA);
-      o.el.innerHTML=(kep?'<div class="gy-kep"><b>Muốn gửi hình thẳng qua Zalo?</b><p>Trang đang mở trong Zalo nên chưa gửi thẳng được. Bấm nút dưới là xong, chỉ một lần.</p><button type="button" class="gy-b chinh" data-chrome>Mở bằng Chrome</button></div>':'')+'<div class="gy-chips" role="group" aria-label="Khu vực">'+ph.map(function(x,i){return '<button type="button" class="gy-chip" data-p="'+i+'">'+x.ten+'</button>';}).join('')+'</div><input class="gy-tim" type="search" placeholder="Tìm mã, ví dụ DONGVAN 001" aria-label="Tìm mã" autocomplete="off"><div id="gy-luoi"></div>';
+      o.el.innerHTML=(kep?'<div class="gy-kep"><b>Muốn gửi hình thẳng qua Zalo?</b><p>Trang đang mở trong Zalo nên chưa gửi thẳng được. Bấm nút dưới là xong, chỉ một lần.</p><button type="button" class="gy-b chinh" data-chrome>Mở bằng Chrome</button></div>':'')+'<div class="gy-chips" role="group" aria-label="Nhóm mẫu" id="gy-nhom"></div><div class="gy-chips" role="group" aria-label="Khu vực">'+ph.map(function(x,i){return '<button type="button" class="gy-chip" data-p="'+i+'">'+x.ten+'</button>';}).join('')+'</div><div class="gy-chips nho" role="group" aria-label="Màu">'+MAU.map(function(x){return '<button type="button" class="gy-chip" data-mau="'+x.id+'">'+x.ten+'</button>';}).join('')+'</div><input class="gy-tim" type="search" placeholder="Tìm mã, ví dụ DONGVAN 001" aria-label="Tìm mã" autocomplete="off"><div id="gy-luoi"></div>';
       var luoi=o.el.querySelector('#gy-luoi'), otim=o.el.querySelector('.gy-tim');
-      [].forEach.call(o.el.querySelectorAll('[data-p]'),function(b){b.onclick=function(){p=ph[+b.dataset.p];hien=6;tim=otim.value='';tatCa=false;veLuoi();};});
+      [].forEach.call(o.el.querySelectorAll('[data-p]'),function(b){b.onclick=function(){p=ph[+b.dataset.p];hien=6;tim=otim.value='';veLuoi();};});
+      [].forEach.call(o.el.querySelectorAll('[data-mau]'),function(b){b.onclick=function(){mauLoc=b.dataset.mau;hien=6;veLuoi();};});
       var kc=o.el.querySelector('[data-chrome]'); if(kc) kc.onclick=function(){moChrome(o.linkChrome(chon),o.bao);};
       otim.oninput=function(){tim=otim.value;hien=6;veLuoi();};
       // ---- lưới mẫu
       function veLuoi(){
         [].forEach.call(o.el.querySelectorAll('[data-p]'),function(b){b.classList.toggle('on',!tim&&ph[+b.dataset.p]===p);});
-        var ds=danhSach(),tong=tim?0:loc(p).length,co=ds.filter(function(m){return CO[m.s];}).length;
-        luoi.innerHTML=(tim?'':'<p class="gy-p">'+(co?'<b>'+co+' mẫu có tại cửa hàng.</b> ':'Cửa hàng chưa có mẫu loại này, đây là mẫu bán chạy. ')+'Chạm mẫu để chọn.</p>')
-          +(ds.length?'<div class="gy-mau">'+ds.slice(0,hien).map(function(m){return '<button type="button" class="gy-m" data-s="'+m.s+'"><span class="gy-h"><img loading="lazy" alt="" src="'+(m.f&&m.f[0]||m.p||m.a)+'">'+(CO[m.s]?'<i>Có mẫu</i>':'')+'</span><b>'+esc(m.t)+'</b><small>'+(m.kc?m.kc+' cm':'')+'</small><strong>'+gia(m)+'</strong></button>';}).join('')+'</div>':'<p class="gy-p">Không thấy mẫu nào.</p>')
-          +(ds.length>hien?'<button type="button" class="gy-b" data-them>Xem thêm (còn '+(ds.length-hien)+')</button>':!tim&&!tatCa&&co&&tong>ds.length?'<button type="button" class="gy-b" data-tatca>Xem cả mẫu chưa có tại cửa hàng</button>':'');
+        [].forEach.call(o.el.querySelectorAll('[data-mau]'),function(b){b.classList.toggle('on',!tim&&b.dataset.mau===mauLoc);});
+        if(!nhom) nhom=demNhom('co')?'co':'ban';
+        var thang=typeof CT_THANG!=='undefined'&&ctConHan()?CT_THANG.thang.split('/')[0]:'';
+        o.el.querySelector('#gy-nhom').innerHTML=NHOM.filter(function(x){return x.id!=='ct'||thang;}).map(function(x){var n=demNhom(x.id);return '<button type="button" class="gy-chip nhom'+(!tim&&x.id===nhom?' on':'')+'" data-nhom="'+x.id+'"'+(n||x.id==='co'?'':' disabled')+'>'+x.ten+(x.id==='ct'?' '+thang:'')+' <span>'+n+'</span></button>';}).join('');
+        [].forEach.call(o.el.querySelectorAll('[data-nhom]'),function(b){b.onclick=function(){nhom=b.dataset.nhom;hien=6;tim=otim.value='';veLuoi();};});
+        var ds=danhSach();
+        luoi.innerHTML=(tim?'':'<p class="gy-p">'+(nhom==='co'?(ds.length?'Mẫu đang trưng bày tại cửa hàng. Chạm mẫu để chọn.':'Cửa hàng chưa có mẫu loại này. Mình xem nhóm Bán chạy nhé.'):'Mẫu cửa hàng <b>chưa có mẫu thật</b>, kho <b>còn hàng</b>, đặt qua cửa hàng được. Khách thích mẫu nào chưa có mẫu thật, chọn rồi bấm ⋯ → Nhờ em Linh gửi mẫu.')+'</p>')
+          +(ds.length?'<div class="gy-mau">'+ds.slice(0,hien).map(function(m){return '<button type="button" class="gy-m" data-s="'+m.s+'"><span class="gy-h"><img loading="lazy" alt="" src="'+(m.f&&m.f[0]||m.p||m.a)+'">'+nhan(m)+'</span><b>'+esc(m.t)+'</b><small>'+(m.kc?m.kc+' cm':'')+'</small><strong>'+gia(m)+'</strong>'+(CO[m.s]?'':'<em class="chua">Chưa có mẫu tại cửa hàng</em>')+'</button>';}).join('')+'</div>':'<p class="gy-p">Không thấy mẫu nào.</p>')
+          +(ds.length>hien?'<button type="button" class="gy-b" data-them>Xem thêm (còn '+(ds.length-hien)+')</button>':'')+(nhom!=='co'&&!tim&&typeof GOI_Y_TON!=='undefined'&&GOI_Y_TON?'<p class="gy-p nho">Còn hàng theo tồn kho ngày '+esc(String(GOI_Y_TON).split(' ')[0])+'. Đại lý kiểm lại trước khi báo khách.</p>':'');
         [].forEach.call(luoi.querySelectorAll('[data-s]'),function(b){b.onclick=function(){bat(b.dataset.s);};});
         var t=luoi.querySelector('[data-them]'); if(t) t.onclick=function(){hien+=8;veLuoi();};
-        t=luoi.querySelector('[data-tatca]'); if(t) t.onclick=function(){tatCa=true;veLuoi();};
         danhDau();
       }
       function danhDau(){[].forEach.call(luoi.querySelectorAll('[data-s]'),function(b){var i=chon.indexOf(b.dataset.s);b.classList.toggle('on',i>=0);b.setAttribute('aria-pressed',i>=0);b.querySelector('.gy-h').setAttribute('data-n',i>=0?i+1:'');});}
@@ -184,8 +203,9 @@ var GoiY=(function(){
       // ---- lựa chọn phụ
       function moThem(){
         var d=document.createElement('div');d.className='gy gy-lop';
-        d.innerHTML='<div class="gy-the"><h4>Đã chọn '+chon.length+' mẫu</h4><button type="button" class="gy-b" data-gop>Gộp thành 1 hình rồi gửi</button><button type="button" class="gy-b" data-tin>'+esc(o.nutTin)+'</button><button type="button" class="gy-b" data-bo>Bỏ chọn hết</button><button type="button" class="gy-b" data-dong>Đóng</button></div>';
+        d.innerHTML='<div class="gy-the"><h4>Đã chọn '+chon.length+' mẫu</h4><button type="button" class="gy-b" data-gop>Gộp thành 1 hình rồi gửi</button><button type="button" class="gy-b" data-tin>'+esc(o.nutTin)+'</button>'+(o.xinMau&&lay().some(function(m){return !CO[m.s];})?'<button type="button" class="gy-b xin" data-xin>Nhờ em Linh gửi mẫu thật ('+lay().filter(function(m){return !CO[m.s];}).length+' mẫu)</button>':'')+'<button type="button" class="gy-b" data-bo>Bỏ chọn hết</button><button type="button" class="gy-b" data-dong>Đóng</button></div>';
         document.body.appendChild(d); function dong(){d.remove();} d.onclick=function(e){if(e.target===d)dong();}; d.querySelector('[data-dong]').onclick=dong;
+        var xi=d.querySelector('[data-xin]'); if(xi) xi.onclick=function(){ dong(); var ds=lay().filter(function(m){return !CO[m.s];}); o.xinMau(ds.map(function(m){return m.t+(m.kc?' '+m.kc:'');}).join(', ')); };
         d.querySelector('[data-bo]').onclick=function(){dong();chon=[];danhDau();veThanh();};
         d.querySelector('[data-tin]').onclick=function(){dong();var n=lay();o.guiTin(o.tin(n,p));ghi('tin');};
         var g=d.querySelector('[data-gop]'),lanNay=++lanGop; g.disabled=true; g.textContent='Đang gộp hình…';
