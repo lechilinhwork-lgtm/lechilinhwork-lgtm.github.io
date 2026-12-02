@@ -125,6 +125,10 @@ var GoiY=(function(){
   function chepAnh(f){ return new Promise(function(ok,loi){ var i=new Image(),u=URL.createObjectURL(f); i.onload=function(){ var c=document.createElement('canvas');c.width=i.width;c.height=i.height;c.getContext('2d').drawImage(i,0,0);URL.revokeObjectURL(u); c.toBlob(function(b){ if(!b||!window.ClipboardItem||!navigator.clipboard||!navigator.clipboard.write) return loi(); navigator.clipboard.write([new ClipboardItem({'image/png':b})]).then(ok,loi); },'image/png'); }; i.onerror=loi; i.src=u; }); }
   function taiVe(fs){ fs.forEach(function(f,i){setTimeout(function(){var a=document.createElement('a'),u=URL.createObjectURL(f);a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u);},5000);},i*350);}); }
 
+  // Nhớ mẫu đang chọn (12 giờ): điện thoại tắt trang khi qua Zalo thì vào lại vẫn còn mẫu đã chọn
+  function khoaNhap(k){ return k||('gy:'+location.pathname+location.hash.split('.').slice(0,2).join('.')); }
+  function docNhap(k){ try{ var n=JSON.parse(localStorage.getItem(khoaNhap(k))||'null'); if(n&&n.chon&&n.chon.length&&Date.now()-n.t<12*3600e3) return n; }catch(e){} return null; }
+  function ghiNhap(k,v){ try{ if(v) localStorage.setItem(khoaNhap(k),JSON.stringify(v)); else localStorage.removeItem(khoaNhap(k)); }catch(e){} }
   // o: {el, d, chIdx, can, hinh:{cuaHang,diaChi,sdt,link,khach}, tin(ds,p), guiTin(tin), nutTin, bao, chep, daGui(ds,kieu), moZalo()}
   // Luồng nhanh: chạm mẫu -> ảnh vẽ ngầm -> bấm "Gửi Zalo" là mở bảng chia sẻ (chỉ gửi ảnh, không kèm chữ: Zalo Android nhận đủ ảnh)
   function mo(o){
@@ -150,7 +154,8 @@ var GoiY=(function(){
       }
       function demNhom(id){ var g=nhom; nhom=id; var n=danhSach().length; nhom=g; return n; }
       function nhan(m){ var c=ctM(m),h=hangM(m); return CO[m.s]?'<i>Có mẫu</i>':(c?'<i class="ct">'+(c[0]===1?'Giá tốt':'Xả kho')+'</i>':h<100?'<i class="bc">Bán chạy</i>':m.mm?'<i class="moi">Mới</i>':''); }
-      var kep=DT&&NHUNG&&!coChiaSe()&&o.linkChrome; if(o.chonSan) chon=o.chonSan.filter(mau).slice(0,TOI_DA);
+      var kep=DT&&NHUNG&&!coChiaSe()&&o.linkChrome; if(o.chonSan&&o.chonSan.length) chon=o.chonSan.filter(mau).slice(0,TOI_DA);
+      else { var nh=docNhap(o.khoa); if(nh){ chon=nh.chon.filter(mau).slice(0,TOI_DA); if(nh.nhom) nhom=nh.nhom; if(ph[nh.p]) p=ph[nh.p]; } }
       o.el.innerHTML=(kep?'<div class="gy-kep"><b>Muốn gửi hình thẳng qua Zalo?</b><p>Trang đang mở trong Zalo nên chưa gửi thẳng được. Bấm nút dưới là xong, chỉ một lần.</p><button type="button" class="gy-b chinh" data-chrome>Mở bằng Chrome</button></div>':'')+'<div class="gy-tab" role="tablist" aria-label="Nhóm mẫu" id="gy-nhom"></div><div class="gy-loc"><label><span>Dùng cho</span><select id="gy-p">'+ph.map(function(x,i){return '<option value="'+i+'">'+x.ten+'</option>';}).join('')+'</select></label><label><span>Màu</span><select id="gy-mau">'+MAU.map(function(x){return '<option value="'+x.id+'">'+x.ten+'</option>';}).join('')+'</select></label><label class="gy-tim-o"><span>Tìm mã</span><input class="gy-tim" type="search" placeholder="Ví dụ DONGVAN 001" autocomplete="off"></label></div><div id="gy-luoi"></div>';
       var luoi=o.el.querySelector('#gy-luoi'), otim=o.el.querySelector('.gy-tim');
       var sp=o.el.querySelector('#gy-p'), sm=o.el.querySelector('#gy-mau'); sp.value=String(ph.indexOf(p));
@@ -186,6 +191,7 @@ var GoiY=(function(){
       function tepSan(){return chon.map(function(s){return KHO[s]&&KHO[s].f;}).filter(Boolean);}
       // ---- thanh gửi ở đáy
       function veThanh(){
+        ghiNhap(o.khoa, chon.length?{t:Date.now(),chon:chon,nhom:nhom,p:ph.indexOf(p)}:null);
         var t=document.getElementById('gy-thanh'); document.body.classList.toggle('gy-chon',chon.length>0);
         if(!chon.length){ if(t) t.remove(); return; }
         if(!t){ t=document.createElement('div');t.id='gy-thanh';t.className='gy gy-thanh'; t.innerHTML='<div><button type="button" class="gy-b" id="gy-them" aria-label="Thêm lựa chọn">⋯</button><button type="button" class="gy-b" id="gy-tai">Tải ảnh</button><button type="button" class="gy-b chinh" id="gy-hinh"></button></div>'; document.body.appendChild(t);
@@ -227,5 +233,5 @@ var GoiY=(function(){
   }
   // gỡ thanh gửi khi trang đóng phần gợi ý
   function dong(){ var t=document.getElementById('gy-thanh'); if(t) t.remove(); document.body.classList.remove('gy-chon'); }
-  return {mo:mo,gia:gia,dong:dong};
+  return {mo:mo,gia:gia,dong:dong,coNhap:function(k){return !!docNhap(k);}};
 })();

@@ -108,7 +108,7 @@ function ve(){
   if($('chep-so')) $('chep-so').onclick=function(){ctChep(s);bao('Đã chép số '+soDep(s));};
   $('zalo-linh').addEventListener('click',function(){ctChep('Chào Linh, '+x.dlTen+' hỏi về công trình '+x.id+': ');});
   if($('mo-gy')) $('mo-gy').onclick=function(){$('nut-gy').remove();moGoiY();};
-  if(!xong&&(b>=1||MAY)) moGoiY();
+  if(!xong&&(b>=1||MAY||GoiY.coNhap())) moGoiY();
 }
 function moGoiY(){
   var x=X,d=timDaiLy(x.dl),ch=chIdx(),c=d&&d.cuaHang[ch],s=soKhach(x.sdt);

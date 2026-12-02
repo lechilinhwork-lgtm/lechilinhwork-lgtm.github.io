@@ -603,7 +603,7 @@ function dongGoiY(){ GoiY.dong(); $('gy').innerHTML=''; $('mo-gy').classList.rem
 $('mo-gy').onclick=function(){
   var x=dlChon(); if(!x) return; var sdt=$('k-sdt').value.replace(/\D/g,''), ten=$('k-ten').value.trim(), s=x.c.sdt||x.d.cuaHang[0].sdt, lk=function(sp){ return TRANG_KHACH+'?'+(sp?'sp='+sp+'&':'')+'ct='+phieu.id+'&dl='+phieu.dl+'.'+phieu.ch; };
   this.classList.add('an');
-  GoiY.mo({el:$('gy'),d:x.d,chIdx:phieu.ch,can:phieu.can.join(', '),bao:bao,chep:chep,nutTin:'Gửi tin có link',
+  GoiY.mo({el:$('gy'),khoa:'gy:chao:'+phieu.id,d:x.d,chIdx:phieu.ch,can:phieu.can.join(', '),bao:bao,chep:chep,nutTin:'Gửi tin có link',
     hinh:{cuaHang:x.d.ten,diaChi:x.c.diaChi,sdt:s?dinhDangSdt(s):'',link:lk(),khach:ten},
     tin:function(ds,p){ return 'Chào '+(ten||'anh/chị')+', em gửi nhà mình vài mẫu '+(p.id==='ngoi'?'ngói':'gạch cho '+p.ten.charAt(0).toLowerCase()+p.ten.slice(1))+' xem thử ạ:\n'+ds.map(function(m){ return '• '+m.t+(m.kc?' '+m.kc:'')+', giá niêm yết '+GoiY.gia(m)+'\n  '+lk(m.s); }).join('\n')+'\nMẫu thật xem tại '+x.d.ten+', '+x.c.diaChi+'. Cần báo giá, anh/chị gọi hoặc Zalo cửa hàng '+(s?dinhDangSdt(s):'')+' giúp em nha.'; },
     guiTin:function(t){ chep(t); daGuiCN(); if(sdt) zaloMo(sdt); else bao('Đã chép tin. Mở Zalo chủ nhà rồi dán'); },
@@ -730,6 +730,7 @@ nhapDoc().then(function(n){
   if(co && viTri){ $('vitri').className='vitri ok'; $('vitri-chu').textContent='📍 Đã lấy vị trí (sai số ~'+viTri.acc+' m)'; $('lay-lai').hidden=false; nhapGiuDL=false; if(phieu.gheLai) veGhe([]); else timGan(); }
   else layViTri();
   nhapTat=false;
+  if(co && GoiY.coNhap('gy:chao:'+phieu.id) && !$('mo-gy').disabled) $('mo-gy').click();
   if(co){ bao('Đã mở lại công trình đang làm dở'+(phieu.anh.length?' ('+phieu.anh.length+' ảnh)':'')); if(!n.phieu.daLuu) nhapLuu(); }
 });
 if(location.hash==='#dang-nhap'&&!phien()) moDangNhap(function(){ location.href='viec-hom-nay.html'; });
