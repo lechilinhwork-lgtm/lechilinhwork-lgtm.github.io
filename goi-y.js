@@ -105,7 +105,7 @@ var GoiY=(function(){
   }
   function chiaSeDuoc(fs){ try{ return !!(navigator.share&&navigator.canShare&&navigator.canShare({files:fs})); }catch(e){ return false; } }
   // Mở trong Zalo/Facebook: trình duyệt nhúng thường không có bảng chia sẻ ảnh -> chuyển sang Chrome, giữ nguyên mẫu đã chọn
-  var UA=navigator.userAgent||'', AND=/Android/i.test(UA), NHUNG=/Zalo|FBAN|FBAV|Instagram|; wv\)/i.test(UA);
+  var UA=navigator.userAgent||'', AND=/Android/i.test(UA), DT=/Android|iPhone|iPad|iPod/i.test(UA)||(/Macintosh/.test(UA)&&navigator.maxTouchPoints>1), NHUNG=/Zalo|FBAN|FBAV|Instagram|; wv\)/i.test(UA);
   function coChiaSe(){ try{ return !!(navigator.share&&navigator.canShare&&navigator.canShare({files:[new File([new Blob(['x'])],'a.jpg',{type:'image/jpeg'})]})); }catch(e){ return false; } }
   function moChrome(url,bao){
     var roi=false; function an(){roi=true;} document.addEventListener('visibilitychange',an,{once:true});
@@ -115,6 +115,8 @@ var GoiY=(function(){
     } else location.href='x-safari-'+url;
     setTimeout(function(){ if(!roi&&!document.hidden) bao('Nếu Chrome chưa mở: bấm dấu ⋮ góc trên, chọn "Mở bằng trình duyệt"'); },2800);
   }
+  // máy tính: bảng chia sẻ của Windows/Mac không có Zalo -> chép ảnh (PNG) để dán Ctrl+V vào Zalo PC
+  function chepAnh(f){ return new Promise(function(ok,loi){ var i=new Image(),u=URL.createObjectURL(f); i.onload=function(){ var c=document.createElement('canvas');c.width=i.width;c.height=i.height;c.getContext('2d').drawImage(i,0,0);URL.revokeObjectURL(u); c.toBlob(function(b){ if(!b||!window.ClipboardItem||!navigator.clipboard||!navigator.clipboard.write) return loi(); navigator.clipboard.write([new ClipboardItem({'image/png':b})]).then(ok,loi); },'image/png'); }; i.onerror=loi; i.src=u; }); }
   function taiVe(fs){ fs.forEach(function(f,i){setTimeout(function(){var a=document.createElement('a'),u=URL.createObjectURL(f);a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u);},5000);},i*350);}); }
 
   // o: {el, d, chIdx, can, hinh:{cuaHang,diaChi,sdt,link,khach}, tin(ds,p), guiTin(tin), nutTin, bao, chep, daGui(ds,kieu), moZalo()}
@@ -126,7 +128,7 @@ var GoiY=(function(){
     tai().then(function(goc){
       ap(goc,o.d,o.chIdx);
       var can=o.can||'',ph=[]; if(/Ngói/.test(can)) ph.push(NGOI); if(/Gạch|Keo/.test(can)||!ph.length) ph=ph.concat(PHONG);
-      var p=ph[ph.length>1&&ph[0]===NGOI&&/Gạch/.test(can)?1:0], chon=[], hien=6, tim='', tatCa=false, KHO={}, tepGop=null, lanGop=0;
+      var p=ph[ph.length>1&&ph[0]===NGOI&&/Gạch/.test(can)?1:0], chon=[], tro=0, hien=6, tim='', tatCa=false, KHO={}, tepGop=null, lanGop=0;
       function mau(s){return GOI_Y_MAU.filter(function(m){return m.s===s;})[0];}
       function lay(){return chon.map(mau).filter(Boolean);}
       function danhSach(){
@@ -134,7 +136,7 @@ var GoiY=(function(){
         if(t) return GOI_Y_MAU.filter(function(m){return boDau(m.t+m.kc).replace(/ /g,'').indexOf(t)>=0;}).sort(function(a,b){return (CO[b.s]||0)-(CO[a.s]||0);});
         var ds=loc(p),co=ds.filter(function(m){return CO[m.s];}); return co.length&&!tatCa?co:ds;
       }
-      var kep=NHUNG&&!coChiaSe()&&o.linkChrome; if(o.chonSan) chon=o.chonSan.filter(mau).slice(0,TOI_DA);
+      var kep=DT&&NHUNG&&!coChiaSe()&&o.linkChrome; if(o.chonSan) chon=o.chonSan.filter(mau).slice(0,TOI_DA);
       o.el.innerHTML=(kep?'<div class="gy-kep"><b>Muốn gửi hình thẳng qua Zalo?</b><p>Trang đang mở trong Zalo nên chưa gửi thẳng được. Bấm nút dưới là xong, chỉ một lần.</p><button type="button" class="gy-b chinh" data-chrome>Mở bằng Chrome</button></div>':'')+'<div class="gy-chips" role="group" aria-label="Khu vực">'+ph.map(function(x,i){return '<button type="button" class="gy-chip" data-p="'+i+'">'+x.ten+'</button>';}).join('')+'</div><input class="gy-tim" type="search" placeholder="Tìm mã, ví dụ DONGVAN 001" aria-label="Tìm mã" autocomplete="off"><div id="gy-luoi"></div>';
       var luoi=o.el.querySelector('#gy-luoi'), otim=o.el.querySelector('.gy-tim');
       [].forEach.call(o.el.querySelectorAll('[data-p]'),function(b){b.onclick=function(){p=ph[+b.dataset.p];hien=6;tim=otim.value='';tatCa=false;veLuoi();};});
@@ -155,7 +157,7 @@ var GoiY=(function(){
       function danhDau(){[].forEach.call(luoi.querySelectorAll('[data-s]'),function(b){var i=chon.indexOf(b.dataset.s);b.classList.toggle('on',i>=0);b.setAttribute('aria-pressed',i>=0);b.querySelector('.gy-h').setAttribute('data-n',i>=0?i+1:'');});}
       function bat(s){
         var i=chon.indexOf(s); if(i>=0) chon.splice(i,1); else if(chon.length>=TOI_DA){o.bao('Chọn tối đa '+TOI_DA+' mẫu mỗi lần gửi');return;} else {chon.push(s);chuanBi(s);}
-        tepGop=null; danhDau(); veThanh();
+        tepGop=null; tro=0; danhDau(); veThanh();
       }
       // ---- vẽ ngầm từng ảnh, nhớ lại: chọn tới đâu sẵn tới đó
       function chuanBi(s){
@@ -168,9 +170,9 @@ var GoiY=(function(){
         var t=document.getElementById('gy-thanh'); document.body.classList.toggle('gy-chon',chon.length>0);
         if(!chon.length){ if(t) t.remove(); return; }
         if(!t){ t=document.createElement('div');t.id='gy-thanh';t.className='gy gy-thanh'; t.innerHTML='<div><button type="button" class="gy-b" id="gy-them" aria-label="Thêm lựa chọn">⋯</button><button type="button" class="gy-b" id="gy-tai">Tải ảnh</button><button type="button" class="gy-b chinh" id="gy-hinh"></button></div>'; document.body.appendChild(t);
-          t.querySelector('#gy-hinh').onclick=function(){ if(kep) moChrome(o.linkChrome(chon),o.bao); else gui(tepSan(),'hinh'); }; t.querySelector('#gy-tai').onclick=function(){var f=tepSan();if(f.length){taiVe(f);ghi('tai');o.bao('Đang tải '+f.length+' ảnh về máy');}}; t.querySelector('#gy-them').onclick=moThem; }
+          t.querySelector('#gy-hinh').onclick=function(){ if(!DT){ var f=tepSan(); if(!f.length) return; var i=Math.min(tro,f.length-1); chepAnh(f[i]).then(function(){ o.bao('Đã chép ảnh '+(i+1)+'/'+f.length+'. Mở Zalo PC, bấm Ctrl+V rồi Enter'+(i+1<f.length?'. Bấm lại để chép ảnh tiếp':'')); if(i===0) ghi('chep'); tro=i+1>=f.length?0:i+1; veThanh(); }).catch(function(){ o.bao('Máy chưa cho chép ảnh, mình bấm Tải ảnh rồi kéo ảnh vào Zalo'); }); return; } if(kep) moChrome(o.linkChrome(chon),o.bao); else gui(tepSan(),'hinh'); }; t.querySelector('#gy-tai').onclick=function(){var f=tepSan();if(f.length){taiVe(f);ghi('tai');o.bao('Đang tải '+f.length+' ảnh về máy');}}; t.querySelector('#gy-them').onclick=moThem; }
         var dang=chon.filter(function(s){return !KHO[s]||KHO[s].st==='dang';}).length,n=tepSan().length,b=t.querySelector('#gy-hinh');
-        b.disabled=dang>0||!n; t.querySelector('#gy-tai').disabled=dang>0||!n; b.textContent=kep?'Mở Chrome để gửi':dang?'Đang vẽ '+n+'/'+chon.length+'…':n?'Gửi Zalo '+n+' ảnh':'Chưa vẽ được'; if(kep) b.disabled=false;
+        b.disabled=dang>0||!n; t.querySelector('#gy-tai').disabled=dang>0||!n; b.textContent=!DT?(dang?'Đang vẽ '+n+'/'+chon.length+'…':'Chép ảnh '+(Math.min(tro,n-1)+1)+'/'+n+' để dán Zalo'):kep?'Mở Chrome để gửi':dang?'Đang vẽ '+n+'/'+chon.length+'…':n?'Gửi Zalo '+n+' ảnh':'Chưa vẽ được'; if(kep) b.disabled=false;
       }
       function ghi(kieu){ if(o.daGui) o.daGui(lay(),kieu); }
       function gui(fs,kieu){
