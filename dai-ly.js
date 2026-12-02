@@ -17,7 +17,7 @@ var LINK_MAP_TAT_CA = 'https://maps.app.goo.gl/N3aaxeVsy6NH9h8F7';
 
 var DAI_LY = [
   { ma:'101290', ten:'Thiên Lộc Home', tenDay:'Cty TNHH VLXD Thiên Lộc', cuaHang:[
-      { diaChi:'436 Lê Văn Việt, Tăng Nhơn Phú, TP.HCM', sdt:'0932603133', lat:10.8442751, lng:106.7891714 },
+      { diaChi:'436 Lê Văn Việt, Tăng Nhơn Phú, TP.HCM', sdt:'0906778388', lat:10.8442751, lng:106.7891714 },
       { diaChi:'730 Lã Xuân Oai, Long Trường, TP.HCM',   sdt:'0906778388', lat:10.8076279, lng:106.8162281 },
       { diaChi:'303 Đường số 442, Tăng Nhơn Phú, TP.HCM', sdt:'0906778388', lat:10.8402564, lng:106.796096 }
     ], mau:[ {ten:'CÔNG TY TNHH VẬT LIỆU XÂY DỰNG THIÊN LỘC', ch:[1,2]}, {ten:'Cty TNHH VLXD Thiên Lộc ( Lê Văn Việt )', ch:[0]} ]},
@@ -37,7 +37,7 @@ var DAI_LY = [
       { diaChi:'4 Hoàng Hữu Nam, Long Bình, TP.HCM', sdt:'0988214567', lat:10.8505928, lng:106.8138125 } ],
     mau:[ {ten:'CÔNG TY TNHH THƯƠNG MẠI ĐỨC TRUYỀN'} ]},
   { ma:'104897', ten:'Việt Mỹ Ceramic', tenDay:'Cty TNHH XD Việt Mỹ (Kho gạch Việt Mỹ)', cuaHang:[
-      { diaChi:'128 Bưng Ông Thoàn, Long Trường, TP.HCM', sdt:'0919656389', lat:10.8056691, lng:106.7992883 } ],
+      { diaChi:'128 Bưng Ông Thoàn, Long Trường, TP.HCM', sdt:'0903070121', lat:10.8056691, lng:106.7992883 } ],
     mau:[ {ten:'CÔNG TY TNHH XÂY DỰNG VIỆT MỸ CERAMIC'} ]},
   { ma:'101293', ten:'Tiến Phát', tenDay:'Cty TNHH VLXD và TTNT Tiến Phát', cuaHang:[
       { diaChi:'137 Liên Phường, Phước Long, TP.HCM', sdt:'0909447984', lat:10.8078428, lng:106.785243 } ],
@@ -67,7 +67,7 @@ var DAI_LY = [
       { diaChi:'59B Hiệp Bình, Hiệp Bình, TP.HCM', sdt:'0907352526', lat:10.847967, lng:106.7207906 } ],
     mau:[ {ten:'CÔNG TY TNHH TC KHANG TRANG'} ]},
   { ma:'110205', ten:'Sao Việt SVC', tenDay:'Cty TNHH XD TM Sao Việt SVC', cuaHang:[
-      { diaChi:'501D Đường 26, Khu phố 5, Hiệp Bình, TP.HCM', sdt:'0908883461', lat:10.8465, lng:106.7215, ganDung:true } ],
+      { diaChi:'501D Đường 26, Khu phố 5, Hiệp Bình, TP.HCM', sdt:'0909217957', lat:10.8465, lng:106.7215, ganDung:true } ],
     mau:[ {ten:'CÔNG TY TNHH XÂY DỰNG THƯƠNG MẠI SAO VIỆT SVC'} ]},
   { ma:'114306', ten:'Saigon Success', tenDay:'Cty TNHH TM & DV XD Saigon Success', cuaHang:[
       { diaChi:'57 Hiệp Bình, Khu phố 7, Hiệp Bình, TP.HCM', sdt:'0976367106', lat:10.8476, lng:106.7212, ganDung:true } ],
