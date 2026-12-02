@@ -43,7 +43,7 @@ var GoiY=(function(){
   }
   function ctM(m){ try{ return typeof ctCua==='function'?ctCua(m.s):null; }catch(e){ return null; } }
   function hangM(m){ return m.s in HANG?HANG[m.s]:9999; }
-  var NHOM=[{id:'co',ten:'Có tại cửa hàng'},{id:'ban',ten:'Bán chạy'},{id:'ct',ten:'Giá tốt tháng'},{id:'moi',ten:'Mẫu mới'},{id:'tat',ten:'Mẫu khác'}];
+  var NHOM=[{id:'co',ten:'Có tại cửa hàng'},{id:'ban',ten:'Bán chạy'},{id:'ct',ten:'Giá tốt'},{id:'moi',ten:'Mẫu mới'},{id:'tat',ten:'Mẫu khác'}];
   var MAU=[{id:'',ten:'Mọi màu'},{id:'trang',ten:'Trắng'},{id:'kem',ten:'Kem, be'},{id:'xam',ten:'Xám'},{id:'go',ten:'Vân gỗ'},{id:'dam',ten:'Màu đậm'}];
   // mẫu không có tại cửa hàng: chỉ đưa mẫu còn hàng (có cờ c); ngói không có số tồn trong dữ liệu nên giữ nguyên
   function conHang(m){ return m.cn==='NGOI'||m.c===1||m.c===undefined; }
@@ -151,24 +151,24 @@ var GoiY=(function(){
       function demNhom(id){ var g=nhom; nhom=id; var n=danhSach().length; nhom=g; return n; }
       function nhan(m){ var c=ctM(m),h=hangM(m); return CO[m.s]?'<i>Có mẫu</i>':(c?'<i class="ct">'+(c[0]===1?'Giá tốt':'Xả kho')+'</i>':h<100?'<i class="bc">Bán chạy</i>':m.mm?'<i class="moi">Mới</i>':''); }
       var kep=DT&&NHUNG&&!coChiaSe()&&o.linkChrome; if(o.chonSan) chon=o.chonSan.filter(mau).slice(0,TOI_DA);
-      o.el.innerHTML=(kep?'<div class="gy-kep"><b>Muốn gửi hình thẳng qua Zalo?</b><p>Trang đang mở trong Zalo nên chưa gửi thẳng được. Bấm nút dưới là xong, chỉ một lần.</p><button type="button" class="gy-b chinh" data-chrome>Mở bằng Chrome</button></div>':'')+'<div class="gy-chips" role="group" aria-label="Nhóm mẫu" id="gy-nhom"></div><div class="gy-chips" role="group" aria-label="Khu vực">'+ph.map(function(x,i){return '<button type="button" class="gy-chip" data-p="'+i+'">'+x.ten+'</button>';}).join('')+'</div><div class="gy-chips nho" role="group" aria-label="Màu">'+MAU.map(function(x){return '<button type="button" class="gy-chip" data-mau="'+x.id+'">'+x.ten+'</button>';}).join('')+'</div><input class="gy-tim" type="search" placeholder="Tìm mã, ví dụ DONGVAN 001" aria-label="Tìm mã" autocomplete="off"><div id="gy-luoi"></div>';
+      o.el.innerHTML=(kep?'<div class="gy-kep"><b>Muốn gửi hình thẳng qua Zalo?</b><p>Trang đang mở trong Zalo nên chưa gửi thẳng được. Bấm nút dưới là xong, chỉ một lần.</p><button type="button" class="gy-b chinh" data-chrome>Mở bằng Chrome</button></div>':'')+'<div class="gy-tab" role="tablist" aria-label="Nhóm mẫu" id="gy-nhom"></div><div class="gy-loc"><label><span>Dùng cho</span><select id="gy-p">'+ph.map(function(x,i){return '<option value="'+i+'">'+x.ten+'</option>';}).join('')+'</select></label><label><span>Màu</span><select id="gy-mau">'+MAU.map(function(x){return '<option value="'+x.id+'">'+x.ten+'</option>';}).join('')+'</select></label><label class="gy-tim-o"><span>Tìm mã</span><input class="gy-tim" type="search" placeholder="Ví dụ DONGVAN 001" autocomplete="off"></label></div><div id="gy-luoi"></div>';
       var luoi=o.el.querySelector('#gy-luoi'), otim=o.el.querySelector('.gy-tim');
-      [].forEach.call(o.el.querySelectorAll('[data-p]'),function(b){b.onclick=function(){p=ph[+b.dataset.p];hien=6;tim=otim.value='';veLuoi();};});
-      [].forEach.call(o.el.querySelectorAll('[data-mau]'),function(b){b.onclick=function(){mauLoc=b.dataset.mau;hien=6;veLuoi();};});
+      var sp=o.el.querySelector('#gy-p'), sm=o.el.querySelector('#gy-mau'); sp.value=String(ph.indexOf(p));
+      sp.onchange=function(){p=ph[+sp.value];hien=6;tim=otim.value='';veLuoi();};
+      sm.onchange=function(){mauLoc=sm.value;hien=6;veLuoi();};
       var kc=o.el.querySelector('[data-chrome]'); if(kc) kc.onclick=function(){moChrome(o.linkChrome(chon),o.bao);};
       otim.oninput=function(){tim=otim.value;hien=6;veLuoi();};
       // ---- lưới mẫu
       function veLuoi(){
-        [].forEach.call(o.el.querySelectorAll('[data-p]'),function(b){b.classList.toggle('on',!tim&&ph[+b.dataset.p]===p);});
-        [].forEach.call(o.el.querySelectorAll('[data-mau]'),function(b){b.classList.toggle('on',!tim&&b.dataset.mau===mauLoc);});
+        sm.disabled=p.id==='ngoi';
         if(!nhom) nhom=demNhom('co')?'co':'ban';
         var thang=typeof CT_THANG!=='undefined'&&ctConHan()?CT_THANG.thang.split('/')[0]:'';
-        o.el.querySelector('#gy-nhom').innerHTML=NHOM.filter(function(x){return x.id!=='ct'||thang;}).map(function(x){var n=demNhom(x.id);return '<button type="button" class="gy-chip nhom'+(!tim&&x.id===nhom?' on':'')+'" data-nhom="'+x.id+'"'+(n||x.id==='co'?'':' disabled')+'>'+x.ten+(x.id==='ct'?' '+thang:'')+' <span>'+n+'</span></button>';}).join('');
+        o.el.querySelector('#gy-nhom').innerHTML=NHOM.filter(function(x){return x.id!=='ct'||thang;}).map(function(x){var n=demNhom(x.id),on=!tim&&x.id===nhom;return '<button type="button" role="tab" aria-selected="'+on+'" class="'+(on?'on':'')+'" data-nhom="'+x.id+'"'+(n||x.id==='co'?'':' disabled')+'>'+x.ten+(x.id==='ct'?' T'+thang:'')+' <span>'+n+'</span></button>';}).join('');
         [].forEach.call(o.el.querySelectorAll('[data-nhom]'),function(b){b.onclick=function(){nhom=b.dataset.nhom;hien=6;tim=otim.value='';veLuoi();};});
         var ds=danhSach();
         luoi.innerHTML=(tim?'':'<p class="gy-p">'+(nhom==='co'?(ds.length?'Mẫu đang trưng bày tại cửa hàng. Chạm mẫu để chọn.':'Cửa hàng chưa có mẫu loại này. Mình xem nhóm Bán chạy nhé.'):'Mẫu cửa hàng <b>chưa có mẫu thật</b>, kho <b>còn hàng</b>, đặt qua cửa hàng được. Khách thích mẫu nào chưa có mẫu thật, chọn rồi bấm ⋯ → Nhờ em Linh gửi mẫu.')+'</p>')
           +(ds.length?'<div class="gy-mau">'+ds.slice(0,hien).map(function(m){return '<button type="button" class="gy-m" data-s="'+m.s+'"><span class="gy-h"><img loading="lazy" alt="" src="'+(m.f&&m.f[0]||m.p||m.a)+'">'+nhan(m)+'</span><b>'+esc(m.t)+'</b><small>'+(m.kc?m.kc+' cm':'')+'</small><strong>'+gia(m)+'</strong>'+(CO[m.s]?'':'<em class="chua">Chưa có mẫu tại cửa hàng</em>')+'</button>';}).join('')+'</div>':'<p class="gy-p">Không thấy mẫu nào.</p>')
-          +(ds.length>hien?'<button type="button" class="gy-b" data-them>Xem thêm (còn '+(ds.length-hien)+')</button>':'')+(nhom!=='co'&&!tim&&typeof GOI_Y_TON!=='undefined'&&GOI_Y_TON?'<p class="gy-p nho">Còn hàng theo tồn kho ngày '+esc(String(GOI_Y_TON).split(' ')[0])+'. Đại lý kiểm lại trước khi báo khách.</p>':'');
+          +(ds.length>hien?'<button type="button" class="gy-b" data-them>Xem thêm (còn '+(ds.length-hien)+')</button>':'')+(nhom!=='co'&&!tim&&typeof GOI_Y_TON!=='undefined'&&GOI_Y_TON?'<p class="gy-p gy-nho">Còn hàng theo tồn kho ngày '+esc(String(GOI_Y_TON).split(' ')[0])+'. Đại lý kiểm lại trước khi báo khách.</p>':'');
         [].forEach.call(luoi.querySelectorAll('[data-s]'),function(b){b.onclick=function(){bat(b.dataset.s);};});
         var t=luoi.querySelector('[data-them]'); if(t) t.onclick=function(){hien+=8;veLuoi();};
         danhDau();
