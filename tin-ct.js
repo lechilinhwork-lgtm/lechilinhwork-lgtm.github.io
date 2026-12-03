@@ -17,43 +17,46 @@ function ctGhi(o){
 }
 function ctChep(t){ if(navigator.clipboard) return navigator.clipboard.writeText(t).catch(function(){}); var a=document.createElement('textarea'); a.value=t; document.body.appendChild(a); a.select(); try{document.execCommand('copy');}catch(e){} a.remove(); return Promise.resolve(); }
 // ----- Mẫu tin -----
-// x: {id,k,dlTen,gd,can,km,ghiChu,khach,han,ghe}
+// x: {id,k,dlTen,gd,can,km,ghiChu,khach,han,ghe,cat,qd}  cat = đã gửi khách catalogue, vt = người liên hệ là ai (chủ nhà, thầu...)
 // Lời lẽ cho đại lý lớn tuổi: nhờ, dạ, ạ; xưng "em Linh"; không dùng "giao việc / nhận việc", không hối thúc
 // Câu nhờ chào sản phẩm theo giai đoạn: xây thô / cất nóc -> ngói; tô tường -> gạch, keo; lát nền / hoàn thiện -> gạch, keo & chà ron.
 // Chỉ nêu sản phẩm anh Linh đã chọn ở mục "Cần"; không khớp thì nêu đúng mục "Cần".
 function ctNoi(a){ return a.length<2||/&/.test(a[a.length-1])?a.join(', '):a.slice(0,-1).join(', ')+' và '+a[a.length-1]; }
 function ctChao(x){
   var gd=String(x.gd||''), can=String(x.can||'').toLowerCase(), sp, dau;
-  if(/xây thô/i.test(gd)){ sp=['ngói']; dau='Công trình đang xây thô, '; }
-  else if(/cất nóc/i.test(gd)){ sp=['ngói']; dau='Công trình sắp cất nóc, '; }
-  else if(/tô tường/i.test(gd)){ sp=['gạch','keo']; dau='Sắp tới giai đoạn ốp lát, '; }
+  if(/xây thô/i.test(gd)){ sp=['ngói']; dau='Đang xây thô, '; }
+  else if(/cất nóc/i.test(gd)){ sp=['ngói']; dau='Sắp cất nóc, '; }
+  else if(/tô tường/i.test(gd)){ sp=['gạch','keo']; dau='Sắp ốp lát, '; }
   else if(/lát nền/i.test(gd)){ sp=['gạch','keo & chà ron']; dau='Sắp lát nền, '; }
-  else if(/hoàn thiện/i.test(gd)){ sp=['gạch','keo & chà ron']; dau='Công trình đang hoàn thiện, '; }
+  else if(/hoàn thiện/i.test(gd)){ sp=['gạch','keo & chà ron']; dau='Đang hoàn thiện, '; }
   else { sp=[]; dau=''; }
   if(can) sp=sp.filter(function(s){ return can.indexOf(s.split(' ')[0])>=0; });
   if(!sp.length) sp=can?can.split(/,\s*/).filter(Boolean):['sản phẩm'];
-  return (dau?dau+'nhờ':'Nhờ')+' đại lý liên hệ khách chào '+ctNoi(sp)+' Đồng Tâm giúp em nhé.';
+  return (dau?dau+'nhờ':'Nhờ')+' đại lý liên hệ chào '+ctNoi(sp)+' Đồng Tâm giúp em nhé.';
 }
 function ctTinGiao(x){
   var d=[x.ghe?'Dạ, em Linh Đồng Tâm cập nhật công trình '+x.id+' để đại lý '+x.dlTen+' nắm thêm ạ:':'Dạ, em Linh Đồng Tâm gửi đại lý '+x.dlTen+' một công trình'+(x.km!=null?' cách cửa hàng '+ctSoKm(x.km):'')+' ạ:'];
-  var y=[x.gd,x.can?'cần '+x.can:''].filter(Boolean).join(', '); if(y) d.push('• '+y);
-  if(x.ghiChu) d.push('• Ghi chú: '+x.ghiChu);
-  if(x.khach) d.push('• Khách: '+x.khach);
+  // ghi chú ngắn gộp vào dòng giai đoạn, ghi chú dài để dòng riêng cho dễ đọc
+  var gc=String(x.ghiChu||'').trim(), ngan=gc && gc.length<=40;
+  var y=[x.gd,ngan?gc:'',x.can?'cần '+x.can:''].filter(Boolean).join(' · '); if(y) d.push('• '+y);
+  if(gc && !ngan) d.push('• Ghi chú: '+gc);
+  if(x.khach) d.push('• Khách: '+x.khach+(x.vt?' ('+x.vt+')':''));
+  if(x.cat && !x.ghe) d.push('• Em đã làm: gửi khách catalogue Đồng Tâm (có QR đại lý gần nhất)');
   d.push('');
+  var coSo=/\d{6}/.test(String(x.khach||'').replace(/\D/g,'')), moLoi=coSo?' Khi gọi khách, mình mở lời: "Em được anh chị thầu, thợ tại công trình giới thiệu thông tin liên hệ của anh/chị, em xin phép kết nối để tư vấn sản phẩm cho công trình."':'';
   if(x.k){
     if(x.ghe) d.push('Ảnh mới và thông tin ở đây ạ:');
-    else { d.push(ctChao(x)); d.push('Ảnh, chỉ đường và mẫu gợi ý cho khách ở đây, chạm mẫu là gửi Zalo khách được ngay. Nhận được thì mình bấm "Nhận công trình"'+(x.han>Date.now()?' trước '+ctGio(x.han):'')+' giúp em nha:'); }
+    else { d.push(ctChao(x)+moLoi); d.push('Ảnh, chỉ đường, mẫu gợi ý và tin Zalo soạn sẵn ở link này, nhận được thì mình bấm "Nhận công trình"'+(x.han>Date.now()?' trước '+ctGio(x.han):'')+' giúp em nha:'); }
     d.push(ctLinkViec(x.id,x.k));
   }
-  else { d.push(ctChao(x)); if(x.map) d.push('Chỉ đường: '+x.map); }
-  if(x.cat && !x.ghe) d.push('Em đã gửi khách catalogue sản phẩm Đồng Tâm, trong đó có mã QR tìm đại lý gần nhất ạ.');
+  else { d.push(ctChao(x)+moLoi); if(x.map) d.push('Chỉ đường: '+x.map); }
   d.push('Em cảm ơn nhiều ạ.');
   return d.join('\n');
 }
 function ctTinNhac(x){
   var l=ctLinkViec(x.id,x.k), gd=x.gd?' ('+x.gd.toLowerCase()+')':'';
   if(x.tt===0) return 'Dạ, em Linh Đồng Tâm hỏi thăm công trình '+x.id+gd+' em gửi, mình xem giúp được chưa ạ?\n'+l+'\nNếu cửa hàng đang bận thì mình bấm "Cửa hàng đang bận", em nhờ nơi khác, không sao đâu ạ.';
-  if(x.tt===1) return 'Dạ, công trình '+x.id+gd+' mình gặp khách chưa ạ? Cần mẫu hay báo giá gì mình nhắn em hỗ trợ liền.\nCó gì mới mình bấm giúp em ở đây: '+l;
+  if(x.tt===1) return 'Dạ, công trình '+x.id+gd+' mình gặp khách chưa ạ? Cần thông tin hay hỗ trợ báo giá gì mình nhắn em liền.\nCó gì mới mình bấm giúp em ở đây: '+l;
   if(x.tt===2) return 'Dạ, công trình '+x.id+gd+' mình báo giá cho khách chưa ạ? Trên trang có sẵn hình mẫu gợi ý, mình bấm gửi khách cho lẹ nha.\nCó gì mới mình bấm giúp em ở đây: '+l;
   return 'Dạ, công trình '+x.id+gd+' khách trả lời sao rồi ạ? Được hay chưa mình bấm giúp em ở đây nha: '+l;
 }

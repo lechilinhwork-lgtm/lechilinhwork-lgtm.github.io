@@ -175,6 +175,8 @@ a{color:inherit;text-decoration:none}
       <input id="ghi-chu" class="rong" placeholder="Ghi chú (vd: nhà 3 tầng, nền ~120 m²)" autocomplete="off">
       <input id="k-ten" placeholder="Tên khách" autocomplete="off">
       <input id="k-sdt" placeholder="SĐT khách" inputmode="tel" autocomplete="off">
+      <div class="tieu" style="grid-column:1/-1;margin:4px 0 0">Người liên hệ là <span>chọn một</span></div>
+      <div class="chips" id="vt" style="grid-column:1/-1"></div>
     </div>
   </section>
 
@@ -250,6 +252,7 @@ var TRANG_KHACH='https://gachngoikeodongtam.com/';
 var KHOA='ct_ds_v1';
 var GD=['Đang xây thô','Cất nóc','Tô tường','Sắp lát nền','Hoàn thiện'];
 var CAN=['Gạch','Ngói','Keo & chà ron'];
+var VT=['Chủ nhà','Chủ đầu tư','CTY xây dựng','Thiết kế','Thầu','Thợ'];
 var TOI_DA_ANH=6;
 
 function $(id){ return document.getElementById(id); }
@@ -471,6 +474,9 @@ function veChips(){
   Array.prototype.forEach.call($('gd').children,function(b,i){ b.onclick=function(){ phieu.gd=phieu.gd===GD[i]?'':GD[i]; phieu.daLuu=false; veChips(); veNut(); }; });
   $('cat').innerHTML='<button class="'+(phieu.cat?'on':'')+'">📘 Đã gửi khách catalogue (có QR đại lý)</button>';
   $('cat').firstChild.onclick=function(){ phieu.cat=!phieu.cat; veChips(); veNut(); nhapLuu(); };
+  // người liên hệ là ai: chọn một, bấm lại để bỏ
+  $('vt').innerHTML=VT.map(function(g){ return '<button class="'+(phieu.vt===g?'on':'')+'">'+g+'</button>'; }).join('');
+  Array.prototype.forEach.call($('vt').children,function(b,i){ b.onclick=function(){ phieu.vt=phieu.vt===VT[i]?'':VT[i]; veChips(); veNut(); nhapLuu(); }; });
   Array.prototype.forEach.call($('can').children,function(b,i){ b.onclick=function(){ var k=phieu.can.indexOf(CAN[i]); if(k>=0) phieu.can.splice(k,1); else phieu.can.push(CAN[i]); phieu.daLuu=false; veChips(); veNut(); }; });
 }
 $('mo-them').onclick=function(){ $('them-tt').classList.toggle('hien'); };
@@ -537,7 +543,7 @@ function soanTin(){
   var x=dlChon(); if(!x) return '';
   var ten=$('k-ten').value.trim(), sdt=$('k-sdt').value.trim();
   return ctTinGiao({id:phieu.id, k:phieu.daLuu?phieu.k:'', dlTen:x.d.ten, gd:phieu.gd, can:phieu.can.join(', '), km:viTri?km(viTri.lat,viTri.lng,x.c.lat,x.c.lng):null,
-    ghiChu:$('ghi-chu').value.trim(), khach:[ten,sdt].filter(Boolean).join(' – '), ghe:!!phieu.gheLai, cat:!!phieu.cat, han:phieu.daLuu?phieu.han:0, map:viTri?'https://maps.google.com/?q='+viTri.lat.toFixed(6)+','+viTri.lng.toFixed(6):''});
+    ghiChu:$('ghi-chu').value.trim(), khach:[ten,sdt].filter(Boolean).join(' – '), ghe:!!phieu.gheLai, cat:!!phieu.cat, vt:phieu.vt||'', han:phieu.daLuu?phieu.han:0, map:viTri?'https://maps.google.com/?q='+viTri.lat.toFixed(6)+','+viTri.lng.toFixed(6):''});
 }
 // ===== Kiểm tra trước khi lưu: loi = chặn, canh = hỏi lại; hien = chỉ hiện nhắc, không hỏi =====
 function kiemTra(){
