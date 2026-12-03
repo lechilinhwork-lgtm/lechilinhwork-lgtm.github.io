@@ -33,9 +33,9 @@ function chIdx(){var d=timDaiLy(X.dl),ch=0;if(d)d.cuaHang.forEach(function(c,n){
 function linkKhach(sp){return CT_TRANG+'?'+(sp?'sp='+sp+'&':'')+'ct='+X.id+(X.dl?'&dl='+X.dl+'.'+chIdx():'');}
 // Lời chào đại lý gửi khách: kèm trang chọn gạch, mọi nút liên hệ trong đó dẫn về chính cửa hàng này
 function tinKhach(){
-  var sp=String(X.can||'').toLowerCase()||'gạch, ngói';
+  // Cách đã thành công: nói rõ số được thầu, thợ tại công trình giới thiệu -> khách tin, chịu trả lời
   return 'Dạ xin chào anh/chị, em bên cửa hàng '+X.dlTen+', đại lý gạch Đồng Tâm gần công trình mình ạ.\n'
-    +'Em xin phép được kết nối để tư vấn '+sp+' Đồng Tâm cho công trình. Nếu anh/chị là thầu, thợ tại công trình, nhờ anh/chị cho em xin số chủ nhà hoặc giới thiệu giúp em nhé.\n'
+    +'Em được anh chị thầu, thợ tại công trình giới thiệu số của anh/chị. Em xin phép được kết nối để tư vấn sản phẩm cho công trình.\n'
     +'Xem trước mẫu và giá niêm yết: '+linkKhach()+'\n'
     +(X.ch?'Cửa hàng: '+X.ch+'.\n':'')+'Rất mong được kết nối, em cảm ơn ạ.';
 }
