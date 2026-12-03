@@ -46,7 +46,8 @@ function ctTinGiao(x){
     d.push(ctLinkViec(x.id,x.k));
   }
   else { d.push(ctChao(x)); if(x.map) d.push('Chỉ đường: '+x.map); }
-  d.push(x.ghe?'Em cảm ơn nhiều ạ.':'Cần mẫu thật hay catalogue, mình nhắn em mang tới ạ. Em cảm ơn nhiều ạ.');
+  if(x.cat && !x.ghe) d.push('Em đã gửi khách catalogue sản phẩm Đồng Tâm, trong đó có mã QR tìm đại lý gần nhất ạ.');
+  d.push('Em cảm ơn nhiều ạ.');
   return d.join('\n');
 }
 function ctTinNhac(x){

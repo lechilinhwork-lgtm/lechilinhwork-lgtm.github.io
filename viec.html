@@ -33,7 +33,11 @@ function chIdx(){var d=timDaiLy(X.dl),ch=0;if(d)d.cuaHang.forEach(function(c,n){
 function linkKhach(sp){return CT_TRANG+'?'+(sp?'sp='+sp+'&':'')+'ct='+X.id+(X.dl?'&dl='+X.dl+'.'+chIdx():'');}
 // Lời chào đại lý gửi khách: kèm trang chọn gạch, mọi nút liên hệ trong đó dẫn về chính cửa hàng này
 function tinKhach(){
-  return 'Chào '+(X.ten||'anh/chị')+', cửa hàng '+X.dlTen+', đại lý gạch Đồng Tâm gần công trình nhà mình ạ.\nCửa hàng có mẫu thật để xem'+(X.ch?' tại '+X.ch:'')+'. Nhà mình cần tư vấn hay báo giá, nhắn lại giúp cửa hàng nha.\nXem trước mẫu và giá niêm yết: '+linkKhach();
+  var sp=String(X.can||'').toLowerCase()||'gạch, ngói';
+  return 'Dạ xin chào anh/chị, em bên cửa hàng '+X.dlTen+', đại lý gạch Đồng Tâm gần công trình mình ạ.\n'
+    +'Em xin phép được kết nối để tư vấn '+sp+' Đồng Tâm cho công trình. Nếu anh/chị là thầu, thợ tại công trình, nhờ anh/chị cho em xin số chủ nhà hoặc giới thiệu giúp em nhé.\n'
+    +'Xem trước mẫu và giá niêm yết: '+linkKhach()+'\n'
+    +(X.ch?'Cửa hàng: '+X.ch+'.\n':'')+'Rất mong được kết nối, em cảm ơn ạ.';
 }
 function tinMau(ds,p){
   return 'Chào '+(X.ten||'anh/chị')+', cửa hàng '+X.dlTen+' gửi nhà mình vài mẫu '+(p.id==='ngoi'?'ngói':'gạch cho '+p.ten.charAt(0).toLowerCase()+p.ten.slice(1))+' xem thử ạ:\n'+ds.map(function(m){return '• '+m.t+(m.kc?' '+m.kc:'')+', giá niêm yết '+GoiY.gia(m)+'\n  '+linkKhach(m.s);}).join('\n')+'\nMẫu thật xem tại '+(X.ch||'cửa hàng')+'. Cần báo giá theo diện tích, nhà mình nhắn lại giúp cửa hàng nha.';
