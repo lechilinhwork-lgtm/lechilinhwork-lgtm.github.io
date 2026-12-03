@@ -21,7 +21,7 @@ function tai(){
   var p=pin(); if(!p){dangNhap('Đăng nhập bằng tài khoản SalesTool để xem việc.');return;}
   ctDoc({action:'ds',pin:p},function(r){
     if(r&&r.ok&&r.ds){D=r;D.buoc=['Mới gửi','Đã nhận','Đã liên hệ','Đã báo giá','Khách chốt'];ve();return;}
-    if(r&&!r.ok&&/đăng nhập/i.test(r.loi||'')){dangNhap('Phiên đăng nhập đã hết, đăng nhập lại giúp em.');return;}
+    if(r&&!r.ok&&/^Cần đăng nhập/.test(r.loi||'')){dangNhap('Phiên đăng nhập đã hết, đăng nhập lại giúp em.');return;}
     $('ds').innerHTML='<div class="the trong">'+esc(r&&!r.ok?r.loi:'Máy chủ chưa cập nhật bản mới. Làm theo hướng dẫn triển khai rồi tải lại.')+'<div class="hang"><button class="b t" id="lai">Tải lại</button></div></div>';$('lai').onclick=tai;
   });
 }
@@ -64,7 +64,7 @@ function lam(x,o,tb,nut,sau){
   ctGhi(o).then(function(r){
     if(!r||!r.ok) throw new Error(r&&r.loi||'lỗi');
     D.ds=D.ds.map(function(y){return y.id===x.id?r.ct:y;}); bao(tb); ve(); if(sau) sau();
-  }).catch(function(e){ if(nut) nut.disabled=false; if(/đăng nhập/i.test(e.message)) dangNhap('Phiên đăng nhập đã hết, đăng nhập lại giúp em.'); else bao('Chưa lưu được: '+e.message); });
+  }).catch(function(e){ if(nut) nut.disabled=false; if(/^Cần đăng nhập/.test(e.message)) dangNhap('Phiên đăng nhập đã hết, đăng nhập lại giúp em.'); else bao('Chưa lưu được: '+e.message); });
 }
 function moChuyen(x){
   var e=$('ch-'+x.id),g=gan(x); if(!e.classList.toggle('an')){

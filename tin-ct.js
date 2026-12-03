@@ -20,7 +20,7 @@ function ctChep(t){ if(navigator.clipboard) return navigator.clipboard.writeText
 // x: {id,k,dlTen,gd,can,km,ghiChu,khach,han,ghe}
 // Lời lẽ cho đại lý lớn tuổi: nhờ, dạ, ạ; xưng "em Linh"; không dùng "giao việc / nhận việc", không hối thúc
 function ctTinGiao(x){
-  var d=[x.ghe?'Dạ, em Linh Đồng Tâm cập nhật công trình '+x.id+' để '+x.dlTen+' nắm thêm ạ:':'Dạ, em Linh Đồng Tâm gửi '+x.dlTen+' một công trình'+(x.km!=null?' cách cửa hàng '+ctSoKm(x.km):'')+' ạ:'];
+  var d=[x.ghe?'Dạ, em Linh Đồng Tâm cập nhật công trình '+x.id+' để đại lý '+x.dlTen+' nắm thêm ạ:':'Dạ, em Linh Đồng Tâm gửi đại lý '+x.dlTen+' một công trình'+(x.km!=null?' cách cửa hàng '+ctSoKm(x.km):'')+' ạ:'];
   var y=[x.gd,x.can?'cần '+x.can:''].filter(Boolean).join(', '); if(y) d.push('• '+y);
   if(x.ghiChu) d.push('• Ghi chú: '+x.ghiChu);
   if(x.khach) d.push('• Khách: '+x.khach);

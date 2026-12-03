@@ -508,9 +508,11 @@ $('luu-hs').onclick=function(){
       veNut();
     })
     .catch(function(e){
-      if(/PIN|đăng nhập/i.test(e.message)){ try{ localStorage.removeItem('ct_pin'); localStorage.removeItem('ct_phien'); }catch(x){} veDangNhap(); moDangNhap(function(){ $('luu-hs').click(); }); }
-      phieu.luuLoi=true;
-      $('tt').className='trang-thai loi'; $('tt').textContent='Chưa lưu được hồ sơ ('+e.message+'). Vẫn gửi Zalo được, tin dùng link trang chung. Có mạng thì bấm lưu lại.';
+      // Chỉ bắt đăng nhập lại khi máy chủ nói rõ "Cần đăng nhập". Mạng chậm / máy chủ bận: giữ phiên, tự lưu lại 1 lần.
+      if(/^Cần đăng nhập/.test(e.message)){ try{ localStorage.removeItem('ct_pin'); localStorage.removeItem('ct_phien'); }catch(x){} veDangNhap(); moDangNhap(function(){ $('luu-hs').click(); }); }
+      else if(!phieu.thuLai){ phieu.thuLai=1; $('tt').className='trang-thai'; $('tt').textContent='Mạng chậm, đang lưu lại…'; setTimeout(function(){ veNut(); $('luu-hs').click(); },3000); return; }
+      phieu.thuLai=0; phieu.luuLoi=true;
+      $('tt').className='trang-thai loi'; $('tt').textContent='Chưa lưu được hồ sơ ('+e.message+'). Bấm lưu lại để tin có link theo dõi cho đại lý.';
       veNut();
     });
 };
@@ -567,7 +569,10 @@ function anhCoDai(loai){
 function linkKhach(){ return TRANG_KHACH+'?ct='+qCT().replace(/^id=/,''); }
 
 // ===== Gửi Zalo đại lý =====
+// Chưa lưu hồ sơ thì tin KHÔNG có link theo dõi cho đại lý: hỏi lại trước khi gửi
+function hoiGuiKhongLink(){ return !CT_API || phieu.daLuu || confirm('Hồ sơ chưa lưu được nên tin gửi đại lý sẽ KHÔNG có link theo dõi (chỉ có chỉ đường).\n\nBấm "Huỷ" để lưu lại trước (nên làm). Bấm "OK" nếu vẫn muốn gửi.'); }
 $('gui').onclick=function(){
+  if(!hoiGuiKhongLink()) return;
   var tin=soanTin(); if(!tin) return;
   var data={text:tin}, files=[];
   try{ files=anhCoDai('dl'); }catch(e){ files=phieu.anh.map(function(a){return a.file;}).filter(Boolean); }
@@ -628,7 +633,7 @@ $('qr-cn').onclick=function(){
 $('qr-dong').onclick=function(){ $('qr-lop').classList.remove('mo'); };
 $('xong').onclick=function(){ lamMoi(); };
 function moZalo(){
-  var x=dlChon(); if(!x) return;
+  var x=dlChon(); if(!x) return; if(!hoiGuiKhongLink()) return;
   chep(soanTin()).then(function(){
     bao('Đã chép tin. Trong Zalo bấm giữ ô chat → Dán');
     daGui();
