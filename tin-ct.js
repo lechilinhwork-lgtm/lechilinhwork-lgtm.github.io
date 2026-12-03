@@ -1,7 +1,7 @@
-// Dùng chung cho chao-cong-trinh.html, viec.html, viec-hom-nay.html: gọi máy chủ hồ sơ + mẫu tin Zalo
+// Dùng chung cho chao-cong-trinh.html, cong-trinh.html (trang đại lý), viec-hom-nay.html: gọi máy chủ hồ sơ + mẫu tin Zalo
 var CT_API='https://script.google.com/macros/s/AKfycbzJuuVpMZgf2_Hdckq7zuHhf_BHtSeIjBZREvsek9TiggfoPUnA2vYM9SfiX--7yaJ-ug/exec';
 var CT_TRANG='https://gachngoikeodongtam.com/';
-function ctLinkViec(id,k){ return CT_TRANG+'viec.html#'+id+'.'+k; }
+function ctLinkViec(id,k){ return CT_TRANG+'cong-trinh.html#'+id+'.'+k; }
 function ctSoKm(n){ return n<1 ? Math.round(n*1000)+' m' : n.toFixed(1).replace('.',',')+' km'; }
 function ctGio(ms){ var s=new Date(ms+7*3600e3).toISOString(); return s.slice(11,16)+' '+s.slice(8,10)+'/'+s.slice(5,7); }
 // Đọc: thử thẻ script (JSONP), lỗi thì thử fetch

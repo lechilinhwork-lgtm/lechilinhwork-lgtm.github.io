@@ -1,4 +1,4 @@
-// Gợi ý mẫu gửi khách: dùng ở trang đại lý (viec.html) và trang chào công trình. Dữ liệu chỉ tải khi mở.
+// Gợi ý mẫu gửi khách: dùng ở trang đại lý (cong-trinh.html) và trang chào công trình. Dữ liệu chỉ tải khi mở.
 // Nguồn: goi-y-mau.js (mẫu đang kinh doanh, giá lẻ niêm yết) + mẫu trưng bày từng cửa hàng và thứ tự bán chạy (app Quản lý mẫu).
 // HÌNH GỬI KHÁCH: theo TB 60/2026 không có logo/nhận diện thương hiệu -> KHÔNG dùng ảnh thẻ (banner), chỉ dùng mặt gạch sạch; mã chưa có mặt gạch dùng ảnh thực tế (giống Sale tool).
 var MAU_DL_URL='https://script.google.com/macros/s/AKfycbxeqnYKywzQqPH8dnpbQbmnvNBRndNNjkrtQNSKuVkYbVjsI107nIqsFIDnbc6QR5fWdQ/exec';

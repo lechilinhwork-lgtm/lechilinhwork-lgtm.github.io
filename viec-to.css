@@ -2,7 +2,7 @@
 body{font-size:17px}.the h3{font-size:19px}.the small,.p{font-size:15.5px}.n{font-size:14px}.b{font-size:16.5px;min-height:52px}.b.to{font-size:19px;min-height:60px}header p{font-size:15px}h2 span{font-size:15px}
 .b.zl{background:#0068FF;border-color:#0068FF;color:#fff}.hoi{border:2px solid var(--do)}
 a.ct{display:block;text-decoration:none}a.ct b{display:block;margin-top:8px;color:#B3121A}
-/* Trang đại lý (viec.html) */
+/* Trang đại lý (cong-trinh.html) */
 body.dl{padding-bottom:calc(96px + env(safe-area-inset-bottom))}body.dl header h1{font-size:22px}
 .cac-buoc{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);padding:0;margin:0;gap:4px}.cac-buoc li{text-align:center;font-size:14px;color:#6B7280;font-weight:600}.cac-buoc i{display:block;width:34px;height:34px;line-height:34px;margin:0 auto 4px;border-radius:50%;background:#E5E7EB;color:#4B5563;font-style:normal;font-weight:800}.cac-buoc .qua i{background:var(--xanh);color:#fff}.cac-buoc .qua{color:var(--xanh)}.cac-buoc .nay i{background:var(--do);color:#fff}.cac-buoc .nay{color:#111827}
 .noi{margin-top:12px;font-size:17px}.so-kh{font-size:20px;font-weight:800;margin:4px 0 2px}.b.lon{min-height:58px;font-size:18px}
