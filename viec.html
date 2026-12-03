@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
-<title>Công trình gửi cửa hàng</title><meta property="og:title" content="Công trình gửi cửa hàng · Đồng Tâm"><meta name="theme-color" content="#1F2937"><link rel="icon" href="logo-dongtam.png"><link rel="stylesheet" href="viec.css"><link rel="stylesheet" href="viec-to.css"></head><body class="dl">
+<title>Công trình gửi cửa hàng</title><meta property="og:title" content="Công trình gửi cửa hàng · Đồng Tâm"><meta name="theme-color" content="#1F2937"><link rel="icon" href="logo-dongtam.png"><link rel="stylesheet" href="viec.css?v=2"><link rel="stylesheet" href="viec-to.css"></head><body class="dl">
 <header><div class="w"><h1 id="td">Công trình gửi cửa hàng</h1><p id="ph">Dạ, mình chỉ cần bấm nút, không cần tài khoản</p></div></header>
 <main class="w"><section id="nd" aria-live="polite"><div class="the trong">Đang tải…</div></section></main>
 <div class="day" id="day"></div><div class="toast" id="toast" role="status"></div>
@@ -89,6 +89,7 @@ function ve(){
   h+='<div class="the c-kh"><div class="dau"><h3>Khách hàng</h3>'+(s&&x.zalo===1?'<span class="n xanh">Có Zalo</span>':'')+'</div>';
   if(s){
     h+='<p class="so-kh">'+(x.ten?esc(x.ten)+' · ':'')+'<span style="white-space:nowrap">'+soDep(s)+'</span></p>'+(x.zalo===0?'<p class="p">Số này chưa tìm thấy trên Zalo. Mình gọi hoặc nhắn tin thường giúp em.</p>':'')
+      +(xong?'':'<div class="tin-mau"><div class="tm-dau"><b>Tin Zalo mẫu</b><button class="b nho" id="chep-mau">Chép tin</button></div><div class="tm-nd">'+esc(tinKhach())+'</div><small>Bấm Zalo bên dưới: tin này được chép sẵn, trong Zalo giữ ô chat → Dán là gửi được.</small></div>')
       +'<div class="hang"><a class="b t lon" data-lh href="tel:'+s+'">Gọi</a>'+(x.zalo===0?'<a class="b t lon" href="'+sms(s)+'">Nhắn tin</a>':'<button class="b zl lon" id="zalo-kh">Zalo</button>')+'</div>';
     h+='<details class="them"><summary>Thêm: nhắn tin, sửa số, lời chào</summary><div class="ly">'+(x.zalo===0?'<button class="b" id="zalo-kh">Vẫn thử Zalo</button>':'<a class="b" href="'+sms(s)+'">Nhắn tin thường</a>')+'<button class="b" id="chep-so">Chép số</button><button class="b" data-mo="tin">Xem lời chào</button>'+(x.bv>=2&&!xong?(b>=1&&b<=3&&!(x.goiLai>Date.now())?'<button class="b" data-kma>Khách không nghe máy</button>':'')+'<button class="b" data-mo="sua">Sửa tên, số khách</button>':'')+'</div></details>';
   } else h+=(x.ten?'<p class="so-kh">'+esc(x.ten)+'</p>':'')+'<p class="p">Chưa có số khách. Mình ghé công trình xin giúp em, hoặc nhắn em Linh ạ.</p><div class="hang">'+(x.bv>=2&&!xong?'<button class="b t" data-mo="sua">Thêm số khách</button>':'')+'<button class="b" data-mo="tin">Lời chào</button></div>';
@@ -100,13 +101,14 @@ function ve(){
   if(x.lat||a.length||gc.length) h+='<div class="the c-ct"><h3>Công trình</h3>'+(gc.length?'<p class="p">'+gc.map(esc).join('. ')+'</p>':'')+(x.lat&&x.lng?'<div class="hang"><a class="b t" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/dir/?api=1&destination='+x.lat+','+x.lng+'">Chỉ đường</a></div>':'')
     +(a.length?'<div class="anhs">'+a.slice(0,7).map(function(i,n){return '<a target="_blank" rel="noopener noreferrer" aria-label="Xem ảnh '+(n+1)+'" href="'+anh(i,1600)+'" style="background-image:url(\''+anh(i,n?400:900)+'\')"></a>';}).join('')+'</div>':'')+'</div>';
   // 5. Cửa hàng + hỗ trợ
-  h+='<div class="the c-ch">'+(x.kch?'<a class="o" href="cua-hang.html#'+esc(x.dl)+'.'+esc(x.kch)+'"><span><b>Tất cả công trình của cửa hàng</b>'+(x.soKhac?'<br><small>Còn '+x.soKhac+' công trình khác</small>':'')+'</span><b>›</b></a>':'')+'<a class="o" id="zalo-linh" href="https://zalo.me/'+ZALO_TU_VAN+'" target="_blank" rel="noopener noreferrer"><span><b>Nhắn em Linh</b><br><small>Cần mẫu thật, báo giá, số khách</small></span><b>›</b></a><a class="o" href="tel:'+ZALO_TU_VAN+'"><span><b>Gọi em Linh</b></span><b>›</b></a></div>';
+  h+='<div class="the c-ch">'+(x.kch?'<a class="o" href="cua-hang.html#'+esc(x.dl)+'.'+esc(x.kch)+'"><span><b>Tất cả công trình của cửa hàng</b>'+(x.soKhac?'<br><small>Còn '+x.soKhac+' công trình khác</small>':'')+'</span><b>›</b></a>':'')+'<a class="o" id="zalo-linh" href="https://zalo.me/'+ZALO_TU_VAN+'" target="_blank" rel="noopener noreferrer"><span><b>Nhắn em Linh</b><br><small>Cần hỗ trợ báo giá, thông tin khách</small></span><b>›</b></a><a class="o" href="tel:'+ZALO_TU_VAN+'"><span><b>Gọi em Linh</b></span><b>›</b></a></div>';
   h+='<p class="p c-ghi" style="text-align:center">Link này dành riêng cho cửa hàng, nhờ mình đừng chuyển cho khách ạ.</p>';
   GoiY.dong(); $('nd').innerHTML=h;
   // thanh đáy: luôn thấy đúng MỘT việc kế tiếp
   $('day').innerHTML=xong?'':'<div class="w">'+(b===0?(baoBan?'':'<button class="b" id="ban">Đang bận</button>')+'<button class="b c" data-b="1">Nhận công trình</button>':'<button class="b" data-mo="rot">Chưa mua</button>'+(b===1?'<button class="b c" data-b="2">Đã liên hệ khách</button>':b===2?'<button class="b c" data-b="3">Đã báo giá</button>':'<button class="b c" data-mo="chot">Khách đã chốt</button>'))+'</div>';
   ganNut($('nd')); ganNut($('day')); veHoi();
   if($('ban')) $('ban').onclick=function(){gui({viec:'ban'});};
+  if($('chep-mau')) $('chep-mau').onclick=function(){ctChep(tinKhach());bao('Đã chép tin. Mở Zalo, giữ ô chat → Dán');};
   each('[data-lh]',function(e){e.addEventListener('click',function(){hoi=true;});});
   if($('zalo-kh')) $('zalo-kh').onclick=function(){ctChep(tinKhach());bao('Đã chép lời chào. Trong Zalo giữ ô chat → Dán');moZaloKhach(s);};
   if($('chep-so')) $('chep-so').onclick=function(){ctChep(s);bao('Đã chép số '+soDep(s));};

@@ -26,3 +26,8 @@ table{width:100%;border-collapse:collapse;font-size:13.5px}th{font-size:12px;col
 :focus-visible{outline:2px solid var(--do);outline-offset:2px}
 @media (min-width:900px){.w{max-width:1000px}#ds .luoi{display:grid;grid-template-columns:1fr 1fr;gap:12px}#ds .the{margin:0}.so div{padding:14px 4px}}
 .nho{border:1px solid var(--vien);background:#fff;border-radius:8px;min-height:36px;padding:0 10px;font-size:13px;font-weight:600;margin-top:4px}
+.tin-mau{background:#F0F7FF;border:1px solid #BFDBFE;border-radius:12px;padding:10px 12px;margin:10px 0 12px}
+.tin-mau .tm-dau{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;color:#1E3A8A}
+.tin-mau .tm-nd{white-space:pre-wrap;word-break:break-word;font-size:14.5px;line-height:1.5;color:#111827}
+.tin-mau small{display:block;margin-top:8px;color:#4B5563;font-size:12.5px}
+.tin-mau .b.nho{min-height:0;padding:6px 12px;font-size:13.5px;margin:0;width:auto;flex:none}
