@@ -719,7 +719,7 @@ function luuTrenMay(daGuiZalo, daLuuHS, daGuiChuNha){
 }
 function lamMoi(){
   dongGoiY();
-  moi(); $('ghi-chu').value=''; $('k-ten').value=''; $('k-sdt').value=''; $('them-tt').classList.remove('hien');
+  moi(); viTri=null; $('ghi-chu').value=''; $('k-ten').value=''; $('k-sdt').value=''; $('them-tt').classList.remove('hien');
   $('tt').textContent=''; $('link-hs').classList.remove('hien'); $('xong').classList.add('an');
   veAnh(); veChips(); veDaiLy(true); timGan();
   window.scrollTo({top:0,behavior:'smooth'});
