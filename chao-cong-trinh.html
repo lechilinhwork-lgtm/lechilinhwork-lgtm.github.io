@@ -355,7 +355,19 @@ document.addEventListener('visibilitychange',function(){ if(document.hidden) nha
 window.addEventListener('pagehide',function(){ nhapLuu(true); });
 
 // ===== Ảnh: nén ~1000px để gửi/lưu, kèm ảnh nhỏ 240px cho danh sách trên máy =====
+// Công trình đã lưu + gửi đại lý mà chụp thêm ảnh: rất dễ là công trình KHÁC (quên bấm "Xong") -> hỏi, mặc định tách mã mới
+// để không ghi đè lên công trình cũ (link của đại lý cũ sẽ hỏng). Ghé lại chưa lưu thì không hỏi.
+function daGuiDL(){ return !!(phieu.k || (phieu.dlDaGiao && !phieu.gheLai)); }
+function hoiCongTrinhKhac(){
+  if(!daGuiDL() || phieu.themAnhCu) return true;
+  var x=phieu.dlDaGiao?timDaiLy(phieu.dlDaGiao):null, ma=phieu.goc||phieu.id;
+  if(confirm('Công trình '+ma+(x?' đã gửi đại lý '+x.ten:' đã lưu')+'.\n\nẢnh vừa chụp là của CÔNG TRÌNH KHÁC?\n\nOK = công trình mới (mã mới, link mới, công trình cũ giữ nguyên)\nHuỷ = thêm ảnh vào công trình '+ma)){
+    lamMoi(); nhapLuu(true); bao('Đã mở công trình mới cho ảnh này'); return true;
+  }
+  phieu.themAnhCu=true; return true;
+}
 function nhanAnh(files){
+  if(files && files.length) hoiCongTrinhKhac();
   Array.prototype.slice.call(files||[]).forEach(function(f){
     if(phieu.anh.length>=TOI_DA_ANH) return;
     var r=new FileReader();
@@ -542,7 +554,7 @@ $('luu-hs').onclick=function(){
     .then(function(r){ return r.json(); })
     .then(function(r){
       if(!r||!r.ok){ throw new Error(r&&r.loi||'Lỗi lưu'); }
-      phieu.daLuu=true; phieu.k=r.k||''; phieu.han=r.han||0; phieu.dlDaGiao=x.d.ma; phieu.anhMoi=false; phieu.moLai=false; luuTrenMay(false,true);
+      phieu.daLuu=true; phieu.k=r.k||''; phieu.han=r.han||0; phieu.dlDaGiao=x.d.ma; phieu.anhMoi=false; phieu.themAnhCu=false; phieu.moLai=false; luuTrenMay(false,true);
       $('tt').className='trang-thai ok'; $('tt').textContent='✓ Đã lưu hồ sơ'+(r.anh?' ('+r.anh+' ảnh)':'')+'. Giờ gửi Zalo cho đại lý.';
       $('link-hs').innerHTML='Link hồ sơ: <a href="'+(phieu.k?ctLinkViec(phieu.id,phieu.k):linkCT())+'" target="_blank" rel="noopener">'+linkHS(phieu.id).replace('https://','')+'</a>'; $('link-hs').classList.add('hien');
       veNut();
