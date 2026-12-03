@@ -33,6 +33,12 @@ a{color:inherit;text-decoration:none}
 .tieu{font-size:12.5px;font-weight:800;color:var(--do);text-transform:uppercase;letter-spacing:.4px;margin-bottom:8px;display:flex;align-items:center;gap:6px}
 .tieu span{margin-left:auto;text-transform:none;letter-spacing:0;font-weight:600;color:var(--phu)}
 /* Ghé lại */
+.khoa{opacity:.45;pointer-events:none;filter:grayscale(.4)}
+.da-xong{border:2px solid var(--xanh,#0A6B49);background:#ECFDF5}.da-xong .dx-t{font-size:15px;color:#065F46;margin-bottom:10px;line-height:1.45}
+.da-xong .nut{margin-top:8px}.da-xong .dx-sua{background:none;border:0;color:#4B5563;text-decoration:underline;font-size:13.5px;margin-top:10px;width:100%}
+.kiem{font-size:13.5px;line-height:1.5;margin-bottom:10px;border-radius:12px;padding:9px 12px;background:#FFFBEB;border:1px solid #FDE68A}
+.kiem.ok{background:#ECFDF5;border-color:#A7F3D0;color:#065F46;font-weight:700}.kiem b{display:block;margin-bottom:2px}.kiem .loi{color:#B91C1C;font-weight:700}.kiem .canh{color:#92400E}
+.nhay{animation:nhay 1s ease-in-out 3}@keyframes nhay{50%{transform:scale(1.03);box-shadow:0 0 0 6px rgba(0,104,255,.25)}}
 .dang-lam{display:flex;align-items:center;gap:8px;background:#EEF2FF;border:1px solid #C7D2FE;color:#1E3A8A;border-radius:12px;padding:9px 12px;margin-bottom:10px;font-size:13.5px}.dang-lam span{flex:1;min-width:0}
 .nav-hai{display:grid;grid-template-columns:1fr auto;gap:8px}.nut.moi{margin:0;background:#fff;border:2px solid var(--do,#E81A21);color:var(--do,#E81A21);font-weight:800;white-space:nowrap;padding:0 14px}
 .ghe{background:#FFF8E6;border:1px solid #F3DEA5;border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:13.5px}
@@ -145,8 +151,10 @@ a{color:inherit;text-decoration:none}
 
 <nav class="wrap nav-hai" style="padding-top:12px"><a class="nut phu" style="margin:0" href="viec-hom-nay.html">Việc hôm nay và kết quả ›</a><button class="nut moi" id="ct-moi" type="button">＋ Công trình mới</button></nav>
 <main class="wrap">
+  <!-- Đã gửi đại lý: khoá công trình, chỉ còn 3 lựa chọn -->
+  <section class="the da-xong an" id="da-xong"></section>
   <!-- 1. Ảnh + vị trí -->
-  <section class="the">
+  <section class="the vung-sua">
     <div class="tieu">1 · Công trình <span id="so-anh"></span></div>
     <div class="dang-lam an" id="dang-lam"></div>
     <div id="ghe"></div>
@@ -156,7 +164,7 @@ a{color:inherit;text-decoration:none}
   </section>
 
   <!-- 2. Chọn nhanh -->
-  <section class="the">
+  <section class="the vung-sua">
     <div class="tieu">2 · Giai đoạn</div>
     <div class="chips" id="gd"></div>
     <div class="tieu" style="margin-top:14px">Cần gì <span>chọn nhiều</span></div>
@@ -171,7 +179,7 @@ a{color:inherit;text-decoration:none}
   </section>
 
   <!-- 3. Đại lý -->
-  <section class="the">
+  <section class="the vung-sua">
     <div class="tieu">3 · Giao cho đại lý</div>
     <div class="goi-y an" id="da-gui-dl" style="margin:0 0 8px"></div>
     <div class="dls" id="dls"><div class="trong">Chờ vị trí để tìm đại lý gần nhất…</div></div>
@@ -180,6 +188,7 @@ a{color:inherit;text-decoration:none}
 
   <!-- 4. Lưu & gửi -->
   <section class="the">
+    <div class="kiem an" id="kiem"></div>
     <button class="nut luu an" id="luu-hs">☁️ Lưu hồ sơ công trình</button>
     <div class="trang-thai" id="tt"></div>
     <div class="link-ho-so" id="link-hs"></div>
@@ -408,7 +417,7 @@ function layViTri(){
   if(!navigator.geolocation){ $('vitri-chu').textContent='📍 Điện thoại không hỗ trợ định vị. Chọn đại lý bên dưới.'; return; }
   v.className='vitri'; $('vitri-chu').textContent='📍 Đang lấy vị trí…';
   navigator.geolocation.getCurrentPosition(function(p){
-    viTri={lat:p.coords.latitude,lng:p.coords.longitude,acc:Math.round(p.coords.accuracy)};
+    viTri={lat:p.coords.latitude,lng:p.coords.longitude,acc:Math.round(p.coords.accuracy),t:Date.now()};
     v.className='vitri ok'; $('vitri-chu').textContent='📍 Đã lấy vị trí (sai số ~'+viTri.acc+' m)';
     $('lay-lai').hidden=false; if(!phieu.gheLai) veDaiLy(!nhapGiuDL); nhapGiuDL=false; timGan();
   },function(){
@@ -451,7 +460,8 @@ function veGhe(ds){
     if(x.can) phieu.can=String(x.can).replace(/Keo, chà ron/g,'Keo & chà ron').split(',').map(function(s){return s.trim();}).filter(function(s){return CAN.indexOf(s)>=0;});
     veGhe(GHE); veChips(); veDaiLy(); veNut();
   };
-  $('ghe-bo').onclick=function(){ GHE=[]; $('ghe').innerHTML=''; };
+  $('ghe-bo').onclick=function(){ GHE=[]; $('ghe').innerHTML=''; veKiem(); };
+  veKiem();
 }
 
 // ===== Chọn nhanh =====
@@ -529,27 +539,77 @@ function soanTin(){
   return ctTinGiao({id:phieu.id, k:phieu.daLuu?phieu.k:'', dlTen:x.d.ten, gd:phieu.gd, can:phieu.can.join(', '), km:viTri?km(viTri.lat,viTri.lng,x.c.lat,x.c.lng):null,
     ghiChu:$('ghi-chu').value.trim(), khach:[ten,sdt].filter(Boolean).join(' – '), ghe:!!phieu.gheLai, cat:!!phieu.cat, han:phieu.daLuu?phieu.han:0, map:viTri?'https://maps.google.com/?q='+viTri.lat.toFixed(6)+','+viTri.lng.toFixed(6):''});
 }
+// ===== Kiểm tra trước khi lưu: loi = chặn, canh = hỏi lại; hien = chỉ hiện nhắc, không hỏi =====
+function kiemTra(){
+  var l=[], s=$('k-sdt').value.replace(/\D/g,'').replace(/^84(?=\d{9}$)/,'0');
+  if(!phieu.anh.length) l.push(phieu.gheLai?{m:'hien',t:'Chưa chụp ảnh mới (ghé lại vẫn lưu được)'}:{m:'canh',t:'Chưa có ảnh công trình: đại lý chỉ thấy chữ, không thấy công trình'});
+  if(!phieu.dl) l.push({m:'loi',t:'Chưa chọn đại lý'});
+  if(!phieu.gd) l.push({m:'hien',t:'Chưa chọn giai đoạn'});
+  if(!phieu.can.length) l.push({m:'hien',t:'Chưa chọn "Cần gì"'});
+  if(!s) l.push({m:'hien',t:'Chưa có SĐT khách: đại lý khó liên hệ'});
+  else if(!/^0\d{9}$/.test(s)) l.push({m:'canh',t:'SĐT khách "'+$('k-sdt').value.trim()+'" chưa đúng 10 số'});
+  if(!viTri) l.push({m:'canh',t:'Chưa có vị trí GPS: đại lý sẽ không có chỉ đường'});
+  else if(viTri.acc>100) l.push({m:'canh',t:'Vị trí sai số lớn (~'+viTri.acc+' m): bấm "Lấy lại" ở mục 1'});
+  else if(viTri.t && !phieu.k && Date.now()-viTri.t>15*60e3) l.push({m:'canh',t:'Vị trí lấy từ '+Math.round((Date.now()-viTri.t)/60e3)+' phút trước, có thể là của công trình trước: bấm "Lấy lại" ở mục 1'});
+  var g=GHE[0];
+  if(g && !phieu.gheLai && !phieu.k && !phieu.dlDaGiao && !phieu.goc && g.id!==phieu.id && g.km<=0.05) l.push({m:'canh',t:'Chỉ cách công trình '+g.id+' ('+(g.dlTen||'')+') '+soKm(g.km)+'. Nếu là công trình đó, bấm "Ghé lại" ở mục 1'});
+  return l;
+}
+function veKiem(){
+  var el=$('kiem'); if(!el) return;
+  var an=!CT_API || phieu.daLuu || !(phieu.anh.length||phieu.dl||phieu.gd);
+  el.classList.toggle('an',an); if(an) return;
+  var l=kiemTra();
+  el.className='kiem'+(l.length?'':' ok');
+  el.innerHTML=l.length?'<b>Kiểm tra trước khi lưu</b>'+l.map(function(x){ return '<div class="'+(x.m==='loi'?'loi':'canh')+'">'+(x.m==='loi'?'⛔ ':'⚠️ ')+esc(x.t)+'</div>'; }).join(''):'✓ Đủ thông tin, bấm lưu và gửi';
+}
+// ===== Đã gửi đại lý: khoá phần sửa, tránh chụp công trình khác đè lên công trình đã gửi =====
+function veKhoa(){
+  var k=!!phieu.daGuiZalo, el=$('da-xong');
+  Array.prototype.forEach.call(document.querySelectorAll('.vung-sua'),function(e){ e.classList.toggle('khoa',k); });
+  el.classList.toggle('an',!k);
+  if(!k){ el.innerHTML=''; return; }
+  var x=dlChon();
+  el.innerHTML='<div class="dx-t"><b>✓ Đã gửi '+esc(x?x.d.ten:'đại lý')+'</b><br>Công trình '+esc(phieu.goc||phieu.id)+(phieu.daLuu?'':' (<b>chưa lưu hồ sơ</b>)')+'. Muốn làm tiếp, chọn một trong ba:</div>'
+    +'<button class="nut chinh" id="dx-moi" style="background:var(--do,#E81A21)">＋ Công trình mới</button>'
+    +(CT_API&&phieu.daLuu?'<button class="nut phu" id="dx-them">➕ Gửi thêm đại lý khác</button>':'')
+    +'<button class="dx-sua" id="dx-sua">✏️ Sửa công trình này</button>';
+  $('dx-moi').onclick=function(){ lamMoi(); nhapLuu(true); bao('Đã mở công trình mới. Chụp ảnh công trình để bắt đầu'); };
+  if($('dx-them')) $('dx-them').onclick=function(){ $('them-dl').click(); };
+  $('dx-sua').onclick=function(){ phieu.daGuiZalo=false; veNut(); bao('Sửa xong bấm lưu rồi gửi lại cho đại lý'); };
+  $('xong').classList.add('an'); $('them-dl').classList.add('an'); $('them-dl-gy').classList.add('an');
+}
 function veNut(){
   var coDL=!!phieu.dl, canLuu=!!CT_API;
-  $('luu-hs').classList.toggle('an',!canLuu);
+  $('luu-hs').classList.toggle('an',!canLuu || !phieu.luuLoi);   // nút lưu riêng chỉ hiện khi lưu lỗi; bình thường nút Gửi tự lưu trước
   $('them-dl').classList.toggle('an',!(canLuu && phieu.daLuu)); $('them-dl-gy').classList.toggle('an',!(canLuu && phieu.daLuu));
   $('luu-hs').disabled=!coDL || phieu.daLuu;
   $('luu-hs').textContent = phieu.daLuu ? '✓ Đã lưu hồ sơ' : phieu.k ? '☁️ Có thay đổi, bấm lưu lại' : (phieu.gheLai?'☁️ Cập nhật hồ sơ công trình':'☁️ Lưu hồ sơ công trình');
   // Có hồ sơ chung: lưu xong mới gửi (để tin có link hồ sơ). Chưa có: gửi luôn.
   var choGui = coDL && (!canLuu || phieu.daLuu || phieu.luuLoi);
-  $('gui').disabled=!choGui; $('mo-zalo').disabled=!choGui; $('gui-cn').disabled=!choGui; $('qr-cn').disabled=!choGui; $('mo-gy').disabled=!choGui; if(!choGui) dongGoiY();
-  $('goi-y-gui').textContent = canLuu && !phieu.daLuu && !phieu.luuLoi && phieu.k ? 'Mình vừa sửa thông tin: bấm lưu lại ở trên rồi gửi tiếp.' : canLuu && !phieu.daLuu && !phieu.luuLoi ? 'Bấm "Lưu hồ sơ" trước, tin Zalo sẽ có link xem ảnh và tiến độ công trình.' : '"Gửi Zalo kèm ảnh": chọn Zalo rồi chọn đúng đại lý. Nếu điện thoại không hỗ trợ, dùng "Mở Zalo đại lý" rồi dán tin.';
+  $('gui').disabled=!coDL || dangLuu;
+  if(!dangLuu) $('gui').textContent = canLuu && !phieu.daLuu ? (phieu.k?'☁️ Lưu thay đổi rồi gửi Zalo đại lý':'☁️ Lưu hồ sơ rồi gửi Zalo đại lý') : 'Gửi Zalo đại lý kèm ảnh'; $('mo-zalo').disabled=!choGui; $('gui-cn').disabled=!choGui; $('qr-cn').disabled=!choGui; $('mo-gy').disabled=!choGui; if(!choGui) dongGoiY();
+  $('goi-y-gui').textContent = canLuu && !phieu.daLuu && !phieu.luuLoi ? 'Bấm nút trên: app lưu hồ sơ trước (tin có link theo dõi cho đại lý), lưu xong bấm thêm lần nữa để gửi Zalo.' : '"Gửi Zalo kèm ảnh": chọn Zalo rồi chọn đúng đại lý. Nếu điện thoại không hỗ trợ, dùng "Mở Zalo đại lý" rồi dán tin.';
   $('tin').textContent=soanTin()||'Chọn đại lý để soạn tin.';
-  veDangLam();
+  veDangLam(); veKiem(); veKhoa();
   nhapLuu();
 }
 $('xem').onclick=function(){ $('tin').classList.toggle('hien'); this.textContent=$('tin').classList.contains('hien')?'Ẩn tin nhắn':'Xem trước tin nhắn'; };
 
 // ===== Lưu hồ sơ lên Sheet + Drive =====
+var dangLuu=false, guiSauLuu=false, boQuaKiem=false;
 $('luu-hs').onclick=function(){
   var x=dlChon(); if(!x) return;
-  var p=pin(true); if(!p){ moDangNhap(function(){ $('luu-hs').click(); }); return; }
+  if(!boQuaKiem){
+    var l=kiemTra(), loi=l.filter(function(m){return m.m==='loi';}), canh=l.filter(function(m){return m.m==='canh';});
+    veKiem();
+    if(loi.length){ guiSauLuu=false; bao(loi[0].t); $('kiem').scrollIntoView({behavior:'smooth',block:'center'}); return; }
+    if(canh.length && !confirm('Kiểm tra trước khi lưu:\n• '+canh.map(function(m){return m.t;}).join('\n• ')+'\n\nOK = vẫn lưu · Huỷ = sửa lại')){ guiSauLuu=false; return; }
+  }
+  boQuaKiem=false;
+  var p=pin(true); if(!p){ moDangNhap(function(){ boQuaKiem=true; $('luu-hs').click(); }); return; }
   var b=this; b.disabled=true; b.textContent='Đang lưu '+(phieu.anh.length?phieu.anh.length+' ảnh':'')+'…';
+  dangLuu=true; $('gui').disabled=true; $('gui').textContent=b.textContent;
   $('tt').className='trang-thai'; $('tt').textContent='';
   var goi={pin:p, act:'luu', ct:{id:phieu.id, lat:viTri?viTri.lat:null, lng:viTri?viTri.lng:null, gd:phieu.gd, can:phieu.can, dl:x.d.ma, dlTen:x.d.ten, ch:x.c.diaChi,
     ten:$('k-ten').value.trim(), sdt:$('k-sdt').value.trim(), ghiChu:$('ghi-chu').value.trim(), goc:phieu.goc||''}, anh:(phieu.banThem&&!phieu.anhMoi)?[]:phieu.anh.map(function(a){return a.b64;})};
@@ -557,15 +617,17 @@ $('luu-hs').onclick=function(){
     .then(function(r){ return r.json(); })
     .then(function(r){
       if(!r||!r.ok){ throw new Error(r&&r.loi||'Lỗi lưu'); }
-      phieu.daLuu=true; phieu.k=r.k||''; phieu.han=r.han||0; phieu.dlDaGiao=x.d.ma; phieu.anhMoi=false; phieu.themAnhCu=false; phieu.moLai=false; luuTrenMay(false,true);
-      $('tt').className='trang-thai ok'; $('tt').textContent='✓ Đã lưu hồ sơ'+(r.anh?' ('+r.anh+' ảnh)':'')+'. Giờ gửi Zalo cho đại lý.';
+      dangLuu=false; phieu.luuLoi=false; phieu.daLuu=true; phieu.k=r.k||''; phieu.han=r.han||0; phieu.dlDaGiao=x.d.ma; phieu.anhMoi=false; phieu.themAnhCu=false; phieu.moLai=false; luuTrenMay(false,true);
+      $('tt').className='trang-thai ok'; $('tt').textContent='✓ Đã lưu hồ sơ'+(r.anh?' ('+r.anh+' ảnh)':'')+'. Bấm "Gửi Zalo đại lý" để gửi.';
       $('link-hs').innerHTML='Link hồ sơ: <a href="'+(phieu.k?ctLinkViec(phieu.id,phieu.k):linkCT())+'" target="_blank" rel="noopener">'+linkHS(phieu.id).replace('https://','')+'</a>'; $('link-hs').classList.add('hien');
       veNut();
+      if(guiSauLuu){ guiSauLuu=false; var g=$('gui'); g.classList.remove('nhay'); void g.offsetWidth; g.classList.add('nhay'); g.scrollIntoView({behavior:'smooth',block:'center'}); bao('✓ Đã lưu. Bấm "Gửi Zalo đại lý" để gửi'); }
     })
     .catch(function(e){
+      dangLuu=false;
       // Chỉ bắt đăng nhập lại khi máy chủ nói rõ "Cần đăng nhập". Mạng chậm / máy chủ bận: giữ phiên, tự lưu lại 1 lần.
-      if(/^Cần đăng nhập/.test(e.message)){ try{ localStorage.removeItem('ct_pin'); localStorage.removeItem('ct_phien'); }catch(x){} veDangNhap(); moDangNhap(function(){ $('luu-hs').click(); }); }
-      else if(!phieu.thuLai){ phieu.thuLai=1; $('tt').className='trang-thai'; $('tt').textContent='Mạng chậm, đang lưu lại…'; setTimeout(function(){ veNut(); $('luu-hs').click(); },3000); return; }
+      if(/^Cần đăng nhập/.test(e.message)){ try{ localStorage.removeItem('ct_pin'); localStorage.removeItem('ct_phien'); }catch(x){} veDangNhap(); moDangNhap(function(){ boQuaKiem=true; $('luu-hs').click(); }); }
+      else if(!phieu.thuLai){ phieu.thuLai=1; dangLuu=true; $('tt').className='trang-thai'; $('tt').textContent='Mạng chậm, đang lưu lại…'; setTimeout(function(){ dangLuu=false; veNut(); boQuaKiem=true; $('luu-hs').click(); },3000); return; }
       phieu.thuLai=0; phieu.luuLoi=true;
       $('tt').className='trang-thai loi'; $('tt').textContent='Chưa lưu được hồ sơ ('+e.message+'). Bấm lưu lại để tin có link theo dõi cho đại lý.';
       veNut();
@@ -627,6 +689,7 @@ function linkKhach(){ return TRANG_KHACH+'?ct='+qCT().replace(/^id=/,''); }
 // Chưa lưu hồ sơ thì tin KHÔNG có link theo dõi cho đại lý: hỏi lại trước khi gửi
 function hoiGuiKhongLink(){ return !CT_API || phieu.daLuu || confirm('Hồ sơ chưa lưu được nên tin gửi đại lý sẽ KHÔNG có link theo dõi (chỉ có chỉ đường).\n\nBấm "Huỷ" để lưu lại trước (nên làm). Bấm "OK" nếu vẫn muốn gửi.'); }
 $('gui').onclick=function(){
+  if(CT_API && !phieu.daLuu && !phieu.luuLoi){ guiSauLuu=true; $('luu-hs').click(); return; }   // lưu trước để tin có link
   if(!hoiGuiKhongLink()) return;
   var tin=soanTin(); if(!tin) return;
   var data={text:tin}, files=[];
@@ -697,7 +760,7 @@ function moZalo(){
 }
 $('mo-zalo').onclick=moZalo;
 // Gửi xong không tự xoá phiếu: anh còn gửi chủ nhà / cho quét QR, rồi bấm "Xong" để sang công trình mới
-function daGui(){ luuTrenMay(true); if(phieu.k&&pin()) ctGhi({act:'anh',viec:'gui',id:phieu.id,pin:pin()}).catch(function(){}); $('xong').classList.remove('an'); nhapLuu(true); bao('Đã ghi nhận. Gửi chủ nhà hoặc bấm "Xong" để sang công trình tiếp theo'); }
+function daGui(){ phieu.daGuiZalo=true; veNut(); window.scrollTo({top:0,behavior:'smooth'}); luuTrenMay(true); if(phieu.k&&pin()) ctGhi({act:'anh',viec:'gui',id:phieu.id,pin:pin()}).catch(function(){}); $('xong').classList.remove('an'); nhapLuu(true); bao('Đã gửi. Gửi chủ nhà ở dưới, hoặc chọn Công trình mới ở trên'); }
 
 // ===== Danh sách trên điện thoại =====
 function doc(){ try{ return JSON.parse(localStorage.getItem(KHOA)||'[]')||[]; }catch(e){ return []; } }
