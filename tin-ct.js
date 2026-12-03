@@ -19,6 +19,21 @@ function ctChep(t){ if(navigator.clipboard) return navigator.clipboard.writeText
 // ----- Mẫu tin -----
 // x: {id,k,dlTen,gd,can,km,ghiChu,khach,han,ghe}
 // Lời lẽ cho đại lý lớn tuổi: nhờ, dạ, ạ; xưng "em Linh"; không dùng "giao việc / nhận việc", không hối thúc
+// Câu nhờ chào sản phẩm theo giai đoạn: xây thô / cất nóc -> ngói; tô tường -> gạch, keo; lát nền / hoàn thiện -> gạch, keo & chà ron.
+// Chỉ nêu sản phẩm anh Linh đã chọn ở mục "Cần"; không khớp thì nêu đúng mục "Cần".
+function ctNoi(a){ return a.length<2||/&/.test(a[a.length-1])?a.join(', '):a.slice(0,-1).join(', ')+' và '+a[a.length-1]; }
+function ctChao(x){
+  var gd=String(x.gd||''), can=String(x.can||'').toLowerCase(), sp, dau;
+  if(/xây thô/i.test(gd)){ sp=['ngói']; dau='Công trình đang xây thô, '; }
+  else if(/cất nóc/i.test(gd)){ sp=['ngói']; dau='Công trình sắp cất nóc, '; }
+  else if(/tô tường/i.test(gd)){ sp=['gạch','keo']; dau='Sắp tới giai đoạn ốp lát, '; }
+  else if(/lát nền/i.test(gd)){ sp=['gạch','keo & chà ron']; dau='Sắp lát nền, '; }
+  else if(/hoàn thiện/i.test(gd)){ sp=['gạch','keo & chà ron']; dau='Công trình đang hoàn thiện, '; }
+  else { sp=[]; dau=''; }
+  if(can) sp=sp.filter(function(s){ return can.indexOf(s.split(' ')[0])>=0; });
+  if(!sp.length) sp=can?can.split(/,\s*/).filter(Boolean):['sản phẩm'];
+  return (dau?dau+'nhờ':'Nhờ')+' đại lý liên hệ khách chào '+ctNoi(sp)+' Đồng Tâm giúp em nhé.';
+}
 function ctTinGiao(x){
   var d=[x.ghe?'Dạ, em Linh Đồng Tâm cập nhật công trình '+x.id+' để đại lý '+x.dlTen+' nắm thêm ạ:':'Dạ, em Linh Đồng Tâm gửi đại lý '+x.dlTen+' một công trình'+(x.km!=null?' cách cửa hàng '+ctSoKm(x.km):'')+' ạ:'];
   var y=[x.gd,x.can?'cần '+x.can:''].filter(Boolean).join(', '); if(y) d.push('• '+y);
@@ -27,11 +42,11 @@ function ctTinGiao(x){
   d.push('');
   if(x.k){
     if(x.ghe) d.push('Ảnh mới và thông tin ở đây ạ:');
-    else d.push((x.han>Date.now()?'Nhờ mình xem giúp em trước '+ctGio(x.han)+', ảnh':'Nhờ mình xem giúp em, ảnh')+' và chỉ đường ở đây. Nhận được thì mình bấm "Nhận công trình" giúp em nha:');
+    else { d.push(ctChao(x)); d.push('Ảnh, chỉ đường và mẫu gợi ý cho khách ở đây, chạm mẫu là gửi Zalo khách được ngay. Nhận được thì mình bấm "Nhận công trình"'+(x.han>Date.now()?' trước '+ctGio(x.han):'')+' giúp em nha:'); }
     d.push(ctLinkViec(x.id,x.k));
   }
-  else if(x.map) d.push('Chỉ đường: '+x.map);
-  d.push('Em cảm ơn nhiều ạ.');
+  else { d.push(ctChao(x)); if(x.map) d.push('Chỉ đường: '+x.map); }
+  d.push(x.ghe?'Em cảm ơn nhiều ạ.':'Cần mẫu thật hay catalogue, mình nhắn em mang tới ạ. Em cảm ơn nhiều ạ.');
   return d.join('\n');
 }
 function ctTinNhac(x){
