@@ -1,10 +1,14 @@
-// Mở thẳng Zalo của một số điện thoại bằng link ứng dụng (zalo://), gọi ngay trong lúc người dùng bấm.
-// Không qua trang zalo.me trên điện thoại: trang đó tự gọi ứng dụng, bị trình duyệt chặn, rồi sau 5 giây đẩy sang Google Play/App Store.
+// Mở Zalo của một số điện thoại, gọi ngay trong lúc người dùng bấm.
+// - Android (Chrome...): link ứng dụng zalo://zaloapp.com/qr/link/<số> — không qua trang zalo.me vì trang đó
+//   bị chặn mở ứng dụng rồi sau 5 giây đẩy sang Google Play.
+// - iPhone và khi đang mở trang bên trong Zalo: dùng https://zalo.me/<số>. iPhone tự mở thẳng ứng dụng Zalo
+//   (universal link); link zalo://qr/link/... trên iPhone báo "Trang này không tìm thấy hoặc không hợp lệ".
 (function(){
   'use strict';
   var ua=navigator.userAgent||'', AND=/Android/i.test(ua), IOS=/iPhone|iPad|iPod/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
+  var TRONG_ZALO=/Zalo/i.test(ua);
+  var DUNG_APP=AND&&!TRONG_ZALO;   // chỉ Android ngoài Zalo mới dùng link zalo://
   function chuan(s){ return String(s||'').replace(/\D/g,'').replace(/^84(?=\d{9}$)/,'0'); }
-  function link(s){ return AND?'zalo://zaloapp.com/qr/link/'+s : IOS?'zalo://qr/link/'+s : 'https://zalo.me/'+s; }
   function thongBao(s){
     var cu=document.getElementById('zl-bao'); if(cu) cu.remove();
     var e=document.createElement('div'); e.id='zl-bao'; e.setAttribute('role','alert');
@@ -15,17 +19,16 @@
     b[1].onclick=function(){ e.remove(); };
     document.body.appendChild(e);
   }
-  // Gọi ngay trong sự kiện bấm. Máy tính: mở zalo.me ở thẻ mới.
   window.zaloMo=function(sdt){
     var s=chuan(sdt); if(!s) return;
-    if(!AND&&!IOS){ var w=window.open('https://zalo.me/'+s,'_blank','noopener'); return; }
+    if(!AND&&!IOS){ window.open('https://zalo.me/'+s,'_blank','noopener'); return; }
     var roi=false; function an(){ roi=true; }
     document.addEventListener('visibilitychange',an,{once:true}); window.addEventListener('pagehide',an,{once:true});
-    location.href=link(s);
-    setTimeout(function(){ if(!roi&&!document.hidden) thongBao(s); },2500);
+    location.href=DUNG_APP?'zalo://zaloapp.com/qr/link/'+s:'https://zalo.me/'+s;
+    if(DUNG_APP) setTimeout(function(){ if(!roi&&!document.hidden) thongBao(s); },2500);
   };
-  // Mọi link zalo.me/<số> trên trang: trên điện thoại chuyển sang mở thẳng ứng dụng
-  if(AND||IOS) document.addEventListener('click',function(ev){
+  // Link zalo.me/<số> trên trang: chỉ Android ngoài Zalo mới đổi sang mở thẳng ứng dụng; nơi khác để link chạy như thường
+  if(DUNG_APP) document.addEventListener('click',function(ev){
     var a=ev.target&&ev.target.closest?ev.target.closest('a[href*="zalo.me/"]'):null; if(!a||ev.defaultPrevented) return;
     var m=a.getAttribute('href').match(/zalo\.me\/(\d{9,12})/); if(!m) return;
     ev.preventDefault(); window.zaloMo(m[1]);
