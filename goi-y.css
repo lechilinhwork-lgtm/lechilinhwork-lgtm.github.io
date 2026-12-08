@@ -25,5 +25,8 @@ body.gy-chon .day{display:none}body.gy-chon{padding-bottom:calc(110px + env(safe
 .gy-tab button.on{color:#B3121A;border-bottom-color:#E81A21}.gy-tab button.on span{background:#FDE8E8;color:#B3121A}.gy-tab button:disabled{opacity:.4;cursor:default}
 .gy-loc{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:4px}.gy-loc label{display:flex;flex-direction:column;gap:4px;min-width:0}.gy-loc label>span{font-size:13.5px;font-weight:700;color:#4B5563}
 .gy-loc select,.gy-loc .gy-tim{width:100%;min-height:48px;border:1.5px solid #D1D5DB;border-radius:12px;padding:0 12px;font-family:inherit;font-size:16px;background:#fff;color:#111827;margin:0}.gy-loc select:disabled{opacity:.5}
-.gy-tim-o{grid-column:1/-1}
-@media (min-width:1000px){.gy-tab button{font-size:15px;padding:0 9px}}@media (min-width:1280px){.gy-tab{-webkit-mask-image:none;mask-image:none}.gy-loc{grid-template-columns:200px 180px 1fr}.gy-tim-o{grid-column:auto}}
+.gy-tim-o{grid-column:auto}
+@media (min-width:1000px){.gy-tab button{font-size:15px;padding:0 9px}}@media (min-width:1280px){.gy-tab{-webkit-mask-image:none;mask-image:none}.gy-loc{grid-template-columns:190px 170px 160px 1fr}}
+/* kích thước gạch trên thẻ mẫu: nhãn rõ, dễ so */
+.gy-m small.gy-kc{align-self:flex-start;margin:5px 0 3px;padding:2px 9px;border-radius:999px;background:#EEF0F3;color:#1F2937;font-weight:700;font-size:14px;white-space:nowrap}
+.gy-loc select option{font-size:16px}

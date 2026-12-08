@@ -14,7 +14,7 @@ var GoiY=(function(){
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   function boDau(s){return String(s||'').replace(/​/g,'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[đĐ]/g,'d').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();}
   function nap(f){return new Promise(function(ok,loi){var s=document.createElement('script');s.src=f;s.onload=ok;s.onerror=loi;document.head.appendChild(s);});}
-  function napCss(){ if(document.getElementById('goi-y-css')) return; var l=document.createElement('link');l.id='goi-y-css';l.rel='stylesheet';l.href='goi-y.css';document.head.appendChild(l); }
+  function napCss(){ if(document.getElementById('goi-y-css')) return; var l=document.createElement('link');l.id='goi-y-css';l.rel='stylesheet';l.href='goi-y.css?v=2';document.head.appendChild(l); }
   var daNap=null,CO={},HANG={};
   function ap(goc,d,chIdx){   // mẫu đang trưng bày tại đúng cửa hàng; cột không ghi cửa hàng = mọi cửa hàng của đại lý
     CO={};HANG={}; if(!goc||!goc.mau||!goc.dl) return;
@@ -157,13 +157,13 @@ var GoiY=(function(){
     tai().then(function(goc){
       ap(goc,o.d,o.chIdx);
       var can=o.can||'',ph=[]; if(/Ngói/.test(can)) ph.push(NGOI); if(/Gạch|Keo/.test(can)||!ph.length) ph=ph.concat(PHONG);
-      var p=ph[ph.length>1&&ph[0]===NGOI&&/Gạch/.test(can)?1:0], chon=[], tro=0, hien=6, tim='', nhom='', mauLoc='', KHO={}, tepGop=null, lanGop=0;
+      var p=ph[ph.length>1&&ph[0]===NGOI&&/Gạch/.test(can)?1:0], chon=[], tro=0, hien=6, tim='', nhom='', mauLoc='', kcLoc='', KHO={}, tepGop=null, lanGop=0;
       function mau(s){return GOI_Y_MAU.filter(function(m){return m.s===s;})[0];}
       function lay(){return chon.map(mau).filter(Boolean);}
       function danhSach(){
         var t=boDau(tim).replace(/ /g,'');
         if(t) return GOI_Y_MAU.filter(function(m){return boDau(m.t+m.kc).replace(/ /g,'').indexOf(t)>=0;}).sort(function(a,b){return (CO[b.s]||0)-(CO[a.s]||0);});
-        var ds=loc(p).filter(function(m){ return !mauLoc||m.gm===mauLoc; });
+        var ds=loc(p).filter(function(m){ return (!mauLoc||m.gm===mauLoc)&&(!kcLoc||m.kc===kcLoc); });
         if(nhom==='co') return ds.filter(function(m){return CO[m.s];});
         ds=ds.filter(function(m){return !CO[m.s]&&conHang(m);});   // các nhóm khác: chỉ mẫu cửa hàng CHƯA có, còn hàng
         if(nhom==='ban') return ds.filter(function(m){return hangM(m)<300;}).sort(function(a,b){return hangM(a)-hangM(b);});
@@ -174,11 +174,17 @@ var GoiY=(function(){
       function demNhom(id){ var g=nhom; nhom=id; var n=danhSach().length; nhom=g; return n; }
       function nhan(m){ var c=ctM(m),h=hangM(m); return CO[m.s]?'<i>Có mẫu</i>':(c?'<i class="ct">'+(c[0]===1?'Giá tốt':'Xả kho')+'</i>':h<100?'<i class="bc">Bán chạy</i>':m.mm?'<i class="moi">Mới</i>':''); }
       var kep=DT&&NHUNG&&!coChiaSe()&&o.linkChrome; if(o.chonSan&&o.chonSan.length) chon=o.chonSan.filter(mau).slice(0,TOI_DA);
-      else { var nh=docNhap(o.khoa); if(nh){ chon=nh.chon.filter(mau).slice(0,TOI_DA); if(nh.nhom) nhom=nh.nhom; if(ph[nh.p]) p=ph[nh.p]; } }
-      o.el.innerHTML=(kep?'<div class="gy-kep"><b>Muốn gửi hình thẳng qua Zalo?</b><p>Trang đang mở trong Zalo nên chưa gửi thẳng được. Bấm nút dưới là xong, chỉ một lần.</p><button type="button" class="gy-b chinh" data-chrome>Mở bằng Chrome</button></div>':'')+'<div class="gy-tab" role="tablist" aria-label="Nhóm mẫu" id="gy-nhom"></div><div class="gy-loc"><label><span>Dùng cho</span><select id="gy-p">'+ph.map(function(x,i){return '<option value="'+i+'">'+x.ten+'</option>';}).join('')+'</select></label><label><span>Màu</span><select id="gy-mau">'+MAU.map(function(x){return '<option value="'+x.id+'">'+x.ten+'</option>';}).join('')+'</select></label><label class="gy-tim-o"><span>Tìm mã</span><input class="gy-tim" type="search" placeholder="Ví dụ DONGVAN 001" autocomplete="off"></label></div><div id="gy-luoi"></div>';
+      else { var nh=docNhap(o.khoa); if(nh){ chon=nh.chon.filter(mau).slice(0,TOI_DA); if(nh.nhom) nhom=nh.nhom; if(ph[nh.p]) p=ph[nh.p]; if(nh.kc) kcLoc=nh.kc; } }
+      o.el.innerHTML=(kep?'<div class="gy-kep"><b>Muốn gửi hình thẳng qua Zalo?</b><p>Trang đang mở trong Zalo nên chưa gửi thẳng được. Bấm nút dưới là xong, chỉ một lần.</p><button type="button" class="gy-b chinh" data-chrome>Mở bằng Chrome</button></div>':'')+'<div class="gy-tab" role="tablist" aria-label="Nhóm mẫu" id="gy-nhom"></div><div class="gy-loc"><label><span>Dùng cho</span><select id="gy-p">'+ph.map(function(x,i){return '<option value="'+i+'">'+x.ten+'</option>';}).join('')+'</select></label><label><span>Kích thước (cm)</span><select id="gy-kc"></select></label><label><span>Màu</span><select id="gy-mau">'+MAU.map(function(x){return '<option value="'+x.id+'">'+x.ten+'</option>';}).join('')+'</select></label><label class="gy-tim-o"><span>Tìm mã</span><input class="gy-tim" type="search" placeholder="Nhập mã gạch" autocomplete="off"></label></div><div id="gy-luoi"></div>';
       var luoi=o.el.querySelector('#gy-luoi'), otim=o.el.querySelector('.gy-tim');
-      var sp=o.el.querySelector('#gy-p'), sm=o.el.querySelector('#gy-mau'); sp.value=String(ph.indexOf(p));
-      sp.onchange=function(){p=ph[+sp.value];hien=6;tim=otim.value='';veLuoi();};
+      var sp=o.el.querySelector('#gy-p'), sm=o.el.querySelector('#gy-mau'), sk=o.el.querySelector('#gy-kc'); sp.value=String(ph.indexOf(p));
+      // ô Kích thước: các cỡ hợp với chỗ dùng đang chọn, kèm số mẫu; ngói không có cỡ
+      function veKc(){ var kcs=p.kc||[]; if(kcLoc&&kcs.indexOf(kcLoc)<0) kcLoc=''; var g=kcLoc,ds={};
+        kcs.forEach(function(k){ kcLoc=k; ds[k]=demNhom(nhom||'ban'); }); kcLoc=g;
+        sk.innerHTML='<option value="">Mọi cỡ</option>'+kcs.map(function(k){return '<option value="'+k+'"'+(ds[k]||k===kcLoc?'':' disabled')+'>'+k.replace('x',' x ')+' ('+ds[k]+')</option>';}).join('');
+        sk.value=kcLoc; sk.disabled=!kcs.length; }
+      sp.onchange=function(){p=ph[+sp.value];kcLoc='';hien=6;tim=otim.value='';veLuoi();};
+      sk.onchange=function(){kcLoc=sk.value;hien=6;tim=otim.value='';veLuoi();};
       sm.onchange=function(){mauLoc=sm.value;hien=6;veLuoi();};
       var kc=o.el.querySelector('[data-chrome]'); if(kc) kc.onclick=function(){moChrome(o.linkChrome(chon),o.bao);};
       otim.oninput=function(){tim=otim.value;hien=6;veLuoi();};
@@ -189,9 +195,9 @@ var GoiY=(function(){
         var thang=typeof CT_THANG!=='undefined'&&ctConHan()?CT_THANG.thang.split('/')[0]:'';
         o.el.querySelector('#gy-nhom').innerHTML=NHOM.filter(function(x){return x.id!=='ct'||thang;}).map(function(x){var n=demNhom(x.id),on=!tim&&x.id===nhom;return '<button type="button" role="tab" aria-selected="'+on+'" class="'+(on?'on':'')+'" data-nhom="'+x.id+'"'+(n||x.id==='co'?'':' disabled')+'>'+x.ten+(x.id==='ct'?' T'+thang:'')+' <span>'+n+'</span></button>';}).join('');
         [].forEach.call(o.el.querySelectorAll('[data-nhom]'),function(b){b.onclick=function(){nhom=b.dataset.nhom;hien=6;tim=otim.value='';veLuoi();};});
-        var ds=danhSach();
+        veKc(); var ds=danhSach();
         luoi.innerHTML=(tim?'':'<p class="gy-p">'+(nhom==='co'?(ds.length?'Mẫu đang trưng bày tại cửa hàng. Chạm mẫu để chọn.':'Cửa hàng chưa có mẫu loại này. Mình xem nhóm Bán chạy nhé.'):'Mẫu cửa hàng <b>chưa có mẫu thật</b>, kho <b>còn hàng</b>, đặt qua cửa hàng được. Khách thích mẫu nào chưa có mẫu thật, chọn rồi bấm ⋯ → Nhờ em Linh gửi mẫu.')+'</p>')
-          +(ds.length?'<div class="gy-mau">'+ds.slice(0,hien).map(function(m){return '<button type="button" class="gy-m" data-s="'+m.s+'"><span class="gy-h"><img loading="lazy" alt="" src="'+(m.p||m.f&&m.f[0]||m.a)+'">'+nhan(m)+'</span><b>'+esc(m.t)+'</b><small>'+(m.kc?m.kc+' cm':'')+'</small><strong>'+gia(m)+'</strong>'+(CO[m.s]?'':'<em class="chua">Chưa có mẫu tại cửa hàng</em>')+'</button>';}).join('')+'</div>':'<p class="gy-p">Không thấy mẫu nào.</p>')
+          +(ds.length?'<div class="gy-mau">'+ds.slice(0,hien).map(function(m){return '<button type="button" class="gy-m" data-s="'+m.s+'"><span class="gy-h"><img loading="lazy" alt="" src="'+(m.p||m.f&&m.f[0]||m.a)+'">'+nhan(m)+'</span><b>'+esc(m.t)+'</b>'+(m.kc?'<small class="gy-kc">'+m.kc.replace('x',' x ')+' cm</small>':'')+'<strong>'+gia(m)+'</strong>'+(CO[m.s]?'':'<em class="chua">Chưa có mẫu tại cửa hàng</em>')+'</button>';}).join('')+'</div>':'<p class="gy-p">Không thấy mẫu nào.</p>')
           +(ds.length>hien?'<button type="button" class="gy-b" data-them>Xem thêm (còn '+(ds.length-hien)+')</button>':'')+(nhom!=='co'&&!tim&&typeof GOI_Y_TON!=='undefined'&&GOI_Y_TON?'<p class="gy-p gy-nho">Còn hàng theo tồn kho ngày '+esc(String(GOI_Y_TON).split(' ')[0])+'. Đại lý kiểm lại trước khi báo khách.</p>':'');
         [].forEach.call(luoi.querySelectorAll('[data-s]'),function(b){b.onclick=function(){bat(b.dataset.s);};});
         var t=luoi.querySelector('[data-them]'); if(t) t.onclick=function(){hien+=8;veLuoi();};
@@ -210,7 +216,7 @@ var GoiY=(function(){
       function tepSan(){return chon.map(function(s){return KHO[s]&&KHO[s].f;}).filter(Boolean);}
       // ---- thanh gửi ở đáy
       function veThanh(){
-        ghiNhap(o.khoa, chon.length?{t:Date.now(),chon:chon,nhom:nhom,p:ph.indexOf(p)}:null);
+        ghiNhap(o.khoa, chon.length?{t:Date.now(),chon:chon,nhom:nhom,p:ph.indexOf(p),kc:kcLoc}:null);
         var t=document.getElementById('gy-thanh'); document.body.classList.toggle('gy-chon',chon.length>0);
         if(!chon.length){ if(t) t.remove(); return; }
         if(!t){ t=document.createElement('div');t.id='gy-thanh';t.className='gy gy-thanh'; t.innerHTML='<div><button type="button" class="gy-b" id="gy-them" aria-label="Thêm lựa chọn">⋯</button><button type="button" class="gy-b" id="gy-tai">Tải ảnh</button><button type="button" class="gy-b chinh" id="gy-hinh"></button></div>'; document.body.appendChild(t);
