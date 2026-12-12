@@ -1,10 +1,10 @@
 ---
 tieu-de: Phòng khách liền bếp nên lát một loại gạch hay hai loại?
-mo-ta: Nhà phố, căn hộ có phòng khách thông với bếp nên lát một loại gạch hay tách hai loại? Gợi ý cách chọn bề mặt, khổ, màu và xử lý chỗ giáp hai loại gạch.
+mo-ta: Căn hộ, nhà phố, biệt thự có phòng khách thông bếp nên lát một hay hai loại gạch? Cách chọn bề mặt, khổ, màu và xử lý chỗ giáp hai loại gạch.
 ngay: 2026-12-12
 nhom: Gạch theo không gian
 tom-tat: Khách liền bếp diện tích nhỏ nên lát cùng một loại gạch cho liền mạch, chọn Porcelain mặt mờ để dùng được cả hai khu. Nhà rộng muốn tách khu thì dùng hai loại gạch cùng tông, cùng độ dày và đặt đường giáp ở chỗ hợp lý.
-san-pham: 8080BARI002-H+, 8080THIENTHACH002-H+, 4080SNOW001-H+
+san-pham: 6060HOABINH001, 8080BARI002-H+, 4080SNOW001-H+
 ---
 
 ## Vấn đề: một không gian mở, hai nhu cầu khác nhau
@@ -29,9 +29,9 @@ Bếp là nơi dễ có nước và dầu trên sàn. Vì vậy, nếu lát chun
 - **Màu xám, be, kem trung tính:** hợp cả sofa lẫn tủ bếp, vụn thức ăn và bụi ít lộ hơn nền trắng tinh.
 - **Vân nhẹ:** vân xi măng, vân cát, vân travertine mịn giúp sàn có chiều sâu mà không rối.
 
-{{anh:khach-lien-bep/phong-khach-bari002-ai.webp|Khu phòng khách lát BARI 002 khổ 80x80: sàn xám mờ, vân nhẹ, hợp sofa vải và đồ gỗ. Ảnh minh hoạ do AI dựng từ mặt gạch thật, màu thực tế xem mẫu tại đại lý.}}
+{{anh:khach-lien-bep/can-ho-hoabinh001.webp|Phòng khách căn hộ lát HOABINH 001 khổ 60x60: sàn xám mờ, vân xi măng nhẹ, hợp sofa vải và đồ gỗ. Ảnh dựng 3D từ mặt gạch thật.}}
 
-{{anh:khach-lien-bep/bep-bari002.webp|Khu bếp dùng tiếp đúng mẫu sàn đó, tường ốp gạch trắng trơn SNOW 40x80 cho sáng và dễ lau. Ảnh dựng 3D từ mặt gạch thật.}}
+{{anh:khach-lien-bep/bep-hoabinh001.webp|Khu bếp dùng tiếp đúng mẫu sàn 60x60 đó, tường ốp gạch trắng trơn SNOW 40x80 cho sáng và dễ lau. Ảnh dựng 3D từ mặt gạch thật.}}
 
 **3. Nhà rộng: có thể tách hai loại, nhưng phải cùng tông**
 
@@ -48,9 +48,14 @@ Khi mỗi khu đều rộng rãi, hai loại gạch giúp phân khu mà không c
 
 **4. Chọn khổ theo tổng diện tích**
 
-Hai khu thông nhau thì tính khổ gạch theo cả không gian, không tính riêng từng phòng. Khoảng 20 đến 40m², khổ 80x80 thường cân đối và ít đường ron. Nhỏ hơn 20m² có thể dùng 60x60. Trên 40m² có thể nghĩ tới 100x100.
+Hai khu thông nhau thì tính khổ gạch theo cả không gian, không tính riêng từng phòng.
 
-{{anh:khach-lien-bep/can-san-bari002-ai.webp|Cận sàn BARI 002: nền xám, vân nhẹ như đá, mặt mờ ít phản chiếu, ron xám cùng tông. Ảnh minh hoạ do AI dựng từ mặt gạch thật, màu thực tế xem mẫu tại đại lý.}}
+- **Căn hộ, nhà nhỏ:** 60x60 vừa vặn với phòng, ít phải cắt viên ở các góc tủ bếp.
+- **Biệt thự, nhà rộng:** 80x80 hoặc 100x100 cho mặt sàn ít đường ron, xứng với trần cao và cửa kính lớn.
+
+{{anh:khach-lien-bep/can-san-hoabinh001.webp|Cận sàn HOABINH 001 khổ 60x60: vân xi măng nhẹ, mặt mờ ít phản chiếu, ron xám cùng tông. Ảnh dựng 3D từ mặt gạch thật.}}
+
+{{anh:khach-lien-bep/biet-thu-bari002.webp|Sảnh khách biệt thự lát BARI 002 khổ 80x80: không gian rộng, trần cao thì viên gạch lớn mới cân đối. Ảnh dựng 3D từ mặt gạch thật.}}
 
 **5. Muốn phân khu mà vẫn lát một loại?**
 
@@ -58,12 +63,12 @@ Anh chị dùng cách khác: một tấm thảm dưới bộ sofa, đèn thả t
 
 Gợi ý một bộ phối dễ dùng:
 
-- **BARI 002, 80x80:** Porcelain mặt mờ màu xám, dùng chung cho cả khách và bếp.
-- **THIENTHACH 002, 80x80:** Porcelain xám, hạt mịn gần với vân xi măng, hợp nhà thích nét hiện đại.
+- **HOABINH 001, 60x60:** Porcelain mặt mờ vân xi măng màu xám, dùng chung cho khách và bếp trong căn hộ, nhà nhỏ.
+- **BARI 002, 80x80:** Porcelain mặt mờ màu xám, vân đá nhẹ, dành cho biệt thự và nhà rộng.
 - **SNOW 001, 40x80:** gạch trắng trơn mặt bóng để ốp tường bếp, lau dầu mỡ nhanh.
 
+{{sp:6060HOABINH001}}
 {{sp:8080BARI002-H+}}
-{{sp:8080THIENTHACH002-H+}}
 
 {{sp:4080SNOW001-H+}}
 

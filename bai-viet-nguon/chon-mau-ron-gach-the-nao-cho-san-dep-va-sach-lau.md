@@ -31,7 +31,7 @@ Ron cùng tông giúp các viên gạch nối vào nhau, mặt sàn liền mạc
 
 Với gạch có vân, anh chị lấy màu ron theo **màu nền** của viên gạch, không lấy theo màu đường vân.
 
-{{anh:mau-ron/so-sanh-ron.webp|Cùng mẫu CATANIA 003 khổ 80x80: ron xám cùng tông (trái) cho sàn liền mạch, ron đen than (phải) làm từng ô gạch hiện rõ.}}
+{{anh:mau-ron/so-sanh-ron-biet-thu.webp|Cùng một sảnh biệt thự lát CATANIA 003 khổ 80x80: ron xám cùng tông (trái) cho sàn liền mạch, ron đen than (phải) làm từng ô gạch hiện rõ.}}
 
 **2. Khi nào dùng ron tương phản?**
 
@@ -48,9 +48,9 @@ Ron khác màu hẳn không phải là sai. Nó hợp khi anh chị muốn khoe 
 
 Với gạch khổ lớn từ 60x60 trở lên, đường ron thường khoảng 1,5 đến 2 mm là gọn. Gạch khổ nhỏ thì khoảng 2 đến 3 mm. Anh chị không nên yêu cầu thợ lát khít hẳn cho đẹp, vì gạch và nền nhà đều giãn nở theo nhiệt độ, cần một khe nhỏ. Độ rộng phù hợp cho mẫu mình chọn, anh chị hỏi lại thợ và đại lý.
 
-{{anh:mau-ron/phong-catania003.webp|Phòng khách lát CATANIA 003 khổ 80x80, ron xám cùng tông: sàn sáng, các viên nối nhau nhẹ nhàng. Ảnh dựng 3D từ mặt gạch thật.}}
+{{anh:mau-ron/biet-thu-catania003-ai.webp|Sảnh khách biệt thự lát CATANIA 003 khổ 80x80, ron xám cùng tông: sàn sáng, các viên nối nhau nhẹ nhàng. Ảnh minh hoạ do AI dựng từ mặt gạch thật, màu thực tế xem mẫu tại đại lý.}}
 
-{{anh:mau-ron/can-san-catania003.webp|Cận sàn CATANIA 003: nền xám nhạt, mặt bóng phản chiếu nhẹ, đường ron mảnh và thẳng. Ảnh dựng 3D từ mặt gạch thật.}}
+{{anh:mau-ron/can-san-biet-thu-catania003.webp|Cận sàn CATANIA 003: nền xám nhạt, mặt bóng phản chiếu nhẹ, đường ron mảnh và thẳng. Ảnh dựng 3D từ mặt gạch thật.}}
 
 **5. Ba việc nên làm trước khi chà ron**
 
@@ -60,8 +60,8 @@ Với gạch khổ lớn từ 60x60 trở lên, đường ron thường khoảng
 
 Ba mẫu dưới đây tiêu biểu cho ba nhóm màu, anh chị xem để dễ hình dung cách chọn ron:
 
-- **CATANIA 003, 80x80:** Porcelain bóng, nền xám nhạt, đi với ron xám cùng tông.
-- **CATANIA 002, 60x60:** Porcelain bóng, tông kem, đi với ron kem ngà.
+- **CATANIA 003, 80x80:** Porcelain bóng, nền xám nhạt, đi với ron xám cùng tông. Khổ lớn hợp biệt thự, phòng khách rộng.
+- **CATANIA 002, 60x60:** Porcelain bóng, tông kem, đi với ron kem ngà. Khổ này hợp căn hộ, nhà nhỏ, phòng ngủ.
 - **BANYAN 004, 20x120:** Porcelain mờ vân gỗ, đi với ron nâu theo màu gỗ để các thanh nối nhau tự nhiên.
 
 {{sp:8080CATANIA003-FP-H+}}
