@@ -29,7 +29,7 @@ Bếp là nơi dễ có nước và dầu trên sàn. Vì vậy, nếu lát chun
 - **Màu xám, be, kem trung tính:** hợp cả sofa lẫn tủ bếp, vụn thức ăn và bụi ít lộ hơn nền trắng tinh.
 - **Vân nhẹ:** vân xi măng, vân cát, vân travertine mịn giúp sàn có chiều sâu mà không rối.
 
-{{anh:khach-lien-bep/can-ho-hoabinh001.webp|Phòng khách căn hộ lát HOABINH 001 khổ 60x60: sàn xám mờ, vân xi măng nhẹ, hợp sofa vải và đồ gỗ. Ảnh dựng 3D từ mặt gạch thật.}}
+{{anh:khach-lien-bep/can-ho-hoabinh001-ai.webp|Phòng khách căn hộ lát HOABINH 001 khổ 60x60: sàn xám mờ, vân xi măng nhẹ, hợp sofa vải và đồ gỗ. Ảnh minh hoạ do AI dựng từ mặt gạch thật, màu thực tế xem mẫu tại đại lý.}}
 
 {{anh:khach-lien-bep/bep-hoabinh001.webp|Khu bếp dùng tiếp đúng mẫu sàn 60x60 đó, tường ốp gạch trắng trơn SNOW 40x80 cho sáng và dễ lau. Ảnh dựng 3D từ mặt gạch thật.}}
 
@@ -55,7 +55,7 @@ Hai khu thông nhau thì tính khổ gạch theo cả không gian, không tính 
 
 {{anh:khach-lien-bep/can-san-hoabinh001.webp|Cận sàn HOABINH 001 khổ 60x60: vân xi măng nhẹ, mặt mờ ít phản chiếu, ron xám cùng tông. Ảnh dựng 3D từ mặt gạch thật.}}
 
-{{anh:khach-lien-bep/biet-thu-bari002.webp|Sảnh khách biệt thự lát BARI 002 khổ 80x80: không gian rộng, trần cao thì viên gạch lớn mới cân đối. Ảnh dựng 3D từ mặt gạch thật.}}
+{{anh:khach-lien-bep/biet-thu-bari002-ai.webp|Sảnh khách biệt thự lát BARI 002 khổ 80x80: không gian rộng, trần cao thì viên gạch lớn mới cân đối. Ảnh minh hoạ do AI dựng từ mặt gạch thật, màu thực tế xem mẫu tại đại lý.}}
 
 **5. Muốn phân khu mà vẫn lát một loại?**
 
