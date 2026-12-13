@@ -8,7 +8,7 @@
 <link rel="canonical" href="https://gachngoikeodongtam.com/">
 <meta name="description" content="Chọn gạch ốp lát, ngói tráng men, keo dán gạch Đồng Tâm phù hợp số tiền bỏ ra, xem mẫu thật tại đại lý gần công trình.">
 <meta property="og:type" content="website">
-<meta property="og:image" content="https://gachngoikeodongtam.com/anh/catania-be.jpg">
+<meta property="og:image" content="https://gachngoikeodongtam.com/anh/link-trang-chu.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta property="og:title" content="Gạch, ngói, keo Đồng Tâm theo ngân sách">
 <meta property="og:description" content="Xem mẫu, giá niêm yết, thông số và đại lý gần công trình có sẵn mẫu thật.">
@@ -2119,6 +2119,14 @@ $('ns').addEventListener('input',function(){ soHien=6; veTatCa(); });
 
 var cx=$('cn-xin'); if(cx) cx.onclick=function(){ zaloDaiLy('xem phiếu kiểm nghiệm kháng khuẩn men Nano (Viện Pasteur, số 220525-8110/8111/8112)','',null,null,null); };
 taiMauDaiLy(); veThap(); veDaiLy(); vePhong(); veLuu(); taiDuLieu();
+// Mở bằng link có #mục (vd /dai-ly/ -> #dai-ly): nhảy thẳng tới mục đó. Cuộn mượt của trình duyệt hay bị ngắt giữa chừng
+// khi trang đang tải, nên giữ đúng chỗ trong 4 giây đầu; khách chạm hoặc cuộn là dừng ngay.
+(function(){
+  var m=location.hash.length>1&&!qs.get('sp')?document.getElementById(decodeURIComponent(location.hash.slice(1))):null; if(!m) return;
+  var thoi=false,het=Date.now()+4000; function dung(){ thoi=true; }
+  ['touchstart','wheel','keydown','mousedown'].forEach(function(e){ window.addEventListener(e,dung,{once:true,passive:true}); });
+  (function nhay(){ if(thoi) return; m.scrollIntoView({behavior:'instant',block:'start'}); if(Date.now()<het) setTimeout(nhay,250); })();
+})();
 })();
 </script>
 </body>
