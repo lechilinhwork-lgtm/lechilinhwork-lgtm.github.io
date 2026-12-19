@@ -38,12 +38,12 @@ Một vài mẫu anh chị có thể tham khảo tại trưng bày:
 {{sp:6060PHARAON009-H+}}
 {{sp:3060SAHARA005}}
 
-{{anh:phong-tho/phong-tho-toan-phong.webp|Cảnh phòng khách minh hoạ, sàn lát PHARAON 60x60 nền kem vân đá nhẹ, bề mặt mờ. Ảnh 3D dựng từ mặt gạch thật, màu thực tế xem mẫu tại đại lý.}}
+{{anh:phong-tho/ban-tho-toan-canh.webp|Phòng thờ minh hoạ, sàn lát PHARAON 60x60 nền kem vân đá nhẹ, bề mặt mờ. Ảnh 3D dựng từ mặt gạch thật, màu thực tế xem mẫu tại đại lý.}}
 
 ## Kết quả: sàn sạch, dịu và dễ chăm sóc
 
 Nền kem vân nhẹ với mặt mờ giúp không gian thờ cúng sáng dịu, không chói mắt và không cảm giác lạnh. Khi lau dọn, anh chị chỉ cần dùng nước sạch và khăn mềm, tránh các chất tẩy mạnh có thể làm mờ bề mặt gạch.
 
-{{anh:phong-tho/can-san-pharaon009.webp|Cận sàn nền kem: vân đá nhẹ, mặt mờ không loá, ron kem ngà liền mạch. Ảnh 3D dựng từ mặt gạch thật, màu thực tế xem mẫu tại đại lý.}}
+{{anh:phong-tho/ban-tho-can-san.webp|Cận sàn phòng thờ: nền kem vân nhẹ, mặt mờ không loá, ron kem ngà liền mạch. Ảnh 3D dựng từ mặt gạch thật, màu thực tế xem mẫu tại đại lý.}}
 
 Trước khi chốt, anh chị nên mang mẫu về xem dưới ánh đèn và ánh sáng tự nhiên của phòng mình, vì màu thực tế có thể khác ảnh trên màn hình. Nhờ đại lý Đồng Tâm gần nhất báo giá và xem mẫu thật trước khi đặt.

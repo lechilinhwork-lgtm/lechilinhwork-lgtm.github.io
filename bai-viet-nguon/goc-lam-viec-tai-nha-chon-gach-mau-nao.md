@@ -36,7 +36,7 @@ Một số mẫu anh chị có thể xem tại trưng bày:
 {{sp:3060VAMCOTAY002}}
 {{sp:6060PHARAON007-H+}}
 
-{{anh:lam-viec-nha/lam-viec-toan-phong.webp|Cảnh phòng minh hoạ, sàn lát VAMCOTAY 30x60 nền xám vân đá mờ. Ảnh 3D dựng từ mặt gạch thật, màu thực tế xem mẫu tại đại lý.}}
+{{anh:lam-viec-nha/ban-lam-viec-xam.webp|Góc làm việc minh hoạ, sàn lát VAMCOTAY 30x60 nền xám vân đá mờ. Ảnh 3D dựng từ mặt gạch thật, màu thực tế xem mẫu tại đại lý.}}
 
 ## Kết quả: góc làm việc dịu mắt, gọn gàng
 
@@ -44,8 +44,8 @@ Với mặt mờ, nền xám trung tính và vân nhẹ, góc làm việc có c�
 
 Để so sánh, dưới đây là cùng kiểu phòng nhưng lát nền kem 60x60 (PHARAON007). Nền kem cho phòng sáng và ấm hơn, còn nền xám đậm hơn một chút giúp góc làm việc trông chắc và tập trung. Anh chị nên chọn theo ánh sáng của chính căn phòng mình.
 
-{{anh:lam-viec-nha/so-sanh-nen-kem-toan-phong.webp|Ví dụ cùng kiểu phòng, sàn kem 60x60 vân đá nhẹ (PHARAON007) để anh chị hình dung độ sáng khác nền xám. Ảnh 3D dựng từ mặt gạch thật, màu thực tế xem mẫu tại đại lý.}}
+{{anh:lam-viec-nha/ban-lam-viec-kem.webp|Cùng góc làm việc, sàn kem PHARAON007 60x60 để anh chị so độ sáng với nền xám. Ảnh 3D dựng từ mặt gạch thật, màu thực tế xem mẫu tại đại lý.}}
 
-{{anh:lam-viec-nha/can-san-vamcotay002.webp|Cận sàn VAMCOTAY 30x60: vân đá mảnh, mặt mờ, ron xám liền mạch. Ảnh 3D dựng từ mặt gạch thật, màu thực tế xem mẫu tại đại lý.}}
+{{anh:lam-viec-nha/ban-lam-viec-can-san.webp|Cận sàn VAMCOTAY 30x60 dưới bàn làm việc: vân đá mảnh, mặt mờ, ron xám liền mạch. Ảnh 3D dựng từ mặt gạch thật, màu thực tế xem mẫu tại đại lý.}}
 
 Trước khi chốt, anh chị nên mang mẫu về đặt tại góc làm việc, bật đèn thật và ngồi thử vài giờ để xem sàn có dịu mắt không. Nhờ đại lý Đồng Tâm gần nhất báo giá và xem mẫu thực tế.
